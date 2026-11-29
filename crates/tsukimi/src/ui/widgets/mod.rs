@@ -16,6 +16,7 @@ pub mod hortu_scrolled;
 pub mod hover_scale;
 pub mod identify;
 pub mod image_dialog;
+#[cfg_attr(target_os = "macos", path = "image_paintable_macos.rs")]
 pub mod image_paintable;
 pub mod item;
 pub mod item_actionbox;

@@ -62,6 +62,7 @@ impl Settings {
     const KEY_MPV_SHOW_BUFFER_SPEED: &'static str = "mpv-show-buffer-speed"; // bool
     const KEY_MPV_ACTION_AFTER_VIDEO_END: &'static str = "mpv-action-after-video-end"; // i32
     const KEY_MPV_HWDEC: &'static str = "mpv-hwdec"; // i32
+    #[cfg(target_os = "linux")]
     const KEY_MPV_RENDERER: &'static str = "mpv-renderer"; // i32
 
     const PREFERRED_VERSION_DESCRIPTORS: &'static str = "video-version-descriptors"; // String
@@ -417,13 +418,20 @@ impl Settings {
     }
 
     pub fn mpv_hwdec(&self) -> i32 {
-        self.int(Self::KEY_MPV_HWDEC)
+        let value = self.int(Self::KEY_MPV_HWDEC);
+        #[cfg(target_os = "macos")]
+        if value == 2 {
+            return 1; // Use automatic hardware decoding for an old VA-API selection.
+        }
+        value
     }
 
+    #[cfg(target_os = "linux")]
     pub fn mpv_renderer(&self) -> i32 {
         self.int(Self::KEY_MPV_RENDERER)
     }
 
+    #[cfg(target_os = "linux")]
     pub fn set_mpv_renderer(&self, renderer: i32) -> Result<(), glib::BoolError> {
         self.set_int(Self::KEY_MPV_RENDERER, renderer)
     }

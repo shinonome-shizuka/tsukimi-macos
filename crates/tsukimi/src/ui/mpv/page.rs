@@ -120,13 +120,14 @@ mod imp {
         glib,
     };
 
+    #[cfg(target_os = "linux")]
     use mpris_server::LocalServer;
+    #[cfg(target_os = "linux")]
     use once_cell::sync::OnceCell;
 
     use super::MediaSourceFallback;
 
     use crate::{
-        APP_ID,
         client::structs::{
             Back,
             MediaSegment,
@@ -220,8 +221,10 @@ mod imp {
         pub popover_count: Cell<u32>,
         pub menu_actions: MenuActions,
 
+        #[cfg(target_os = "linux")]
         pub mpris_server: OnceCell<LocalServer<super::MPVPage>>,
 
+        #[cfg(target_os = "linux")]
         pub mpris_art_url: RefCell<Option<String>>,
 
         #[template_child]
@@ -352,11 +355,12 @@ mod imp {
 
             // Initialize MPRIS server
 
+            #[cfg(target_os = "linux")]
             glib::spawn_future_local(glib::clone!(
                 #[weak(rename_to = imp)]
                 self,
                 async move {
-                    let app_id = format!("{}.{}", APP_ID, "mpv");
+                    let app_id = format!("{}.{}", crate::APP_ID, "mpv");
                     if let Err(e) = imp.obj().initialize_mpris(&app_id).await {
                         tracing::warn!("Failed to initialize mpris server: {}", e);
                     }
@@ -727,11 +731,13 @@ impl MPVPage {
                 .replace(Some(video_matcher));
         }
 
+        #[cfg(target_os = "linux")]
         let track_list_changed = self.mpris_track_list_changed(&episode_list);
 
         self.set_current_video(Some(item.clone()));
         self.imp().current_episode_list.replace(episode_list);
 
+        #[cfg(target_os = "linux")]
         {
             self.imp().mpris_art_url.take();
             if track_list_changed {
@@ -1918,30 +1924,37 @@ impl MPVPage {
     }
 
     pub fn notify_playing(&self) {
+        #[cfg(target_os = "linux")]
         self.notify_mpris_playing();
     }
 
     pub fn notify_track_changed(&self) {
+        #[cfg(target_os = "linux")]
         self.notify_mpris_track_changed();
     }
 
     pub fn notify_player_paused(&self) {
+        #[cfg(target_os = "linux")]
         self.notify_mpris_paused();
     }
 
-    pub fn notify_volume_changed(&self, volume: f64) {
-        self.notify_mpris_volume(volume);
+    pub fn notify_volume_changed(&self, _volume: f64) {
+        #[cfg(target_os = "linux")]
+        self.notify_mpris_volume(_volume);
     }
 
     pub fn notify_stopped(&self) {
+        #[cfg(target_os = "linux")]
         self.notify_mpris_stopped();
     }
 
-    pub fn notify_seeked(&self, position: i64) {
-        self.notify_mpris_seeked(position);
+    pub fn notify_seeked(&self, _position: i64) {
+        #[cfg(target_os = "linux")]
+        self.notify_mpris_seeked(_position);
     }
 
     pub fn notify_track_list_replaced(&self) {
+        #[cfg(target_os = "linux")]
         self.notify_mpris_track_list_replaced();
     }
 }

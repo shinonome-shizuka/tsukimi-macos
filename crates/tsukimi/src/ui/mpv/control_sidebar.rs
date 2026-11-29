@@ -36,6 +36,10 @@ mod imp {
         pub player: glib::WeakRef<MPVPlaySink>,
 
         #[template_child]
+        pub hardware_decoding: TemplateChild<adw::PreferencesGroup>,
+        #[template_child]
+        pub vaapi_row: TemplateChild<adw::ActionRow>,
+        #[template_child]
         pub playback_speed_adj: TemplateChild<gtk::Adjustment>,
         #[template_child]
         pub seek_forward_adj: TemplateChild<gtk::Adjustment>,
@@ -135,6 +139,8 @@ mod imp {
     impl ObjectImpl for MPVControlSidebar {
         fn constructed(&self) {
             self.parent_constructed();
+            #[cfg(target_os = "macos")]
+            self.hardware_decoding.remove(&*self.vaapi_row);
             self.obj().bind_actions();
         }
     }

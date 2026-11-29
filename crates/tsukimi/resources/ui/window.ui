@@ -82,7 +82,7 @@
     <child>
       <object class="AdwBreakpoint" id="sidebar_breakpoint">
         <condition>max-width: 500sp</condition>
-        <setter object="mpv_view" property="show-sidebar">False</setter>
+        <setter object="mpv_view" property="collapsed">True</setter>
       </object>
     </child>
     <property name="content">
@@ -390,18 +390,19 @@
                         <property name="child">
                           <object class="AdwOverlaySplitView" id="mpv_view">
                             <property name="collapsed">False</property>
+                            <property name="min-sidebar-width">310</property>
+                            <property name="max-sidebar-width">380</property>
+                            <property name="sidebar-width-fraction">0.34</property>
                             <property name="show-sidebar">False</property>
                             <property name="sidebar-position">end</property>
                             <property name="sidebar">
                               <object class="AdwNavigationPage">
-                                <style>
-                                  <class name="osd"/>
-                                </style>
                                 <property name="title" translatable="yes">Playlist</property>
                                 <property name="child">
                                   <object class="AdwToolbarView">
                                     <child type="top">
                                       <object class="AdwHeaderBar">
+                                        <property name="show-start-title-buttons">false</property>
                                         <property name="show-end-title-buttons">false</property>
                                         <property name="title-widget">
                                           <object class="AdwViewSwitcher">
@@ -431,8 +432,7 @@
                                                     <property name="single-click-activate">True</property>
                                                     <signal name="activate" handler="on_playlist_item_activated" swapped="yes"/>
                                                     <style>
-                                                      <class name="vertical-listview"/>
-                                                      <class name="osd"/>
+                                                      <class name="navigation-sidebar"/>
                                                     </style>
                                                   </object>
                                                 </child>
@@ -456,9 +456,6 @@
                                         </child>
                                       </object>
                                     </property>
-                                    <style>
-                                      <class name="osd"/>
-                                    </style>
                                   </object>
                                 </property>
                               </object>

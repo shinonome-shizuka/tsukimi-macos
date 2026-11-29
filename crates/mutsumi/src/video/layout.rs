@@ -44,6 +44,7 @@ mod imp {
             if let Some(child) = player.child() {
                 child.allocate(width, height, baseline, None);
             }
+            #[cfg(target_os = "linux")]
             player.update_viewport(width, height);
         }
     }

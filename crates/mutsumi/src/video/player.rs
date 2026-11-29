@@ -19,6 +19,7 @@ use super::backend::{
 };
 
 mod imp {
+    #[cfg(target_os = "linux")]
     use std::cell::Cell;
 
     use adw::{
@@ -30,8 +31,8 @@ mod imp {
         CssProvider,
     };
 
+    #[cfg(target_os = "linux")]
     use crate::{
-        MutsumiVideoSink,
         VIEWPORT_CHANNEL,
         Viewport,
     };
@@ -44,6 +45,7 @@ mod imp {
     #[properties(wrapper_type = super::MutsumiVideoPlayer)]
     pub struct MutsumiVideoPlayer {
         pub backend: MutsumiVideoSink,
+        #[cfg(target_os = "linux")]
         last_viewport: Cell<Viewport>,
         #[template_child]
         picture: TemplateChild<gtk::Picture>,
@@ -71,6 +73,9 @@ mod imp {
             self.parent_constructed();
 
             let obj = self.obj();
+            #[cfg(target_os = "macos")]
+            obj.set_child(Some(&self.backend));
+            #[cfg(target_os = "linux")]
             self.picture.set_paintable(Some(&self.backend));
 
             obj.add_css_class("mutsumi-video-player");
@@ -92,6 +97,7 @@ mod imp {
     }
 
     impl MutsumiVideoPlayer {
+        #[cfg(target_os = "linux")]
         pub fn update_viewport(&self, width: i32, height: i32) {
             if width <= 0 || height <= 0 {
                 return;
@@ -141,6 +147,7 @@ impl MutsumiVideoPlayer {
         Object::new()
     }
 
+    #[cfg(target_os = "linux")]
     pub fn update_viewport(&self, width: i32, height: i32) {
         self.imp().update_viewport(width, height);
     }
@@ -173,7 +180,10 @@ impl MutsumiVideoPlayer {
     }
 
     pub fn push_an_empty_texture(&self) {
+        #[cfg(target_os = "linux")]
         self.backend_ref().push_an_empty_texture();
+        #[cfg(target_os = "macos")]
+        gtk::prelude::WidgetExt::set_opacity(self.backend_ref(), 0.0);
     }
 
     pub fn set_loop_playlist(&self, loop_: &str) {

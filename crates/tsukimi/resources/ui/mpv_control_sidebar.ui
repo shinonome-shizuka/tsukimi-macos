@@ -778,7 +778,7 @@
               </object>
             </child>
             <child>
-              <object class="AdwPreferencesGroup">
+              <object class="AdwPreferencesGroup" id="hardware_decoding">
                 <property name="title" translatable="yes">Hardware decoding</property>
                 <property name="description">--hwdec</property>
                 <child>
@@ -809,7 +809,7 @@
                   </object>
                 </child>
                 <child>
-                  <object class="AdwActionRow">
+                  <object class="AdwActionRow" id="vaapi_row">
                     <property name="title">vaapi</property>
                     <property name="activatable-widget">hwdec_group3</property>
                     <property name="subtitle">requires --vo=gpu, --vo=vaapi or --vo=dmabuf-wayland (Linux only)</property>

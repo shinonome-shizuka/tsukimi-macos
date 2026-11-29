@@ -33,11 +33,11 @@ pub mod imp {
         subclass::prelude::*,
     };
 
+    #[cfg(target_os = "linux")]
     use mpris_server::LocalServer;
     use once_cell::sync::*;
     use tracing::{
         debug,
-        warn,
     };
 
     use super::*;
@@ -102,6 +102,7 @@ pub mod imp {
         #[property(get, set, default_value = false)]
         pub gapless: Cell<bool>,
 
+        #[cfg(target_os = "linux")]
         pub mpris_server: OnceCell<LocalServer<super::MusicPlayer>>,
     }
 
@@ -116,14 +117,25 @@ pub mod imp {
             // Build the pipeline
             let pipeline = gst::ElementFactory::make("playbin3").build().unwrap();
 
+            pipeline.connect("source-setup", false, |args| {
+                let source = args[1].get::<gst::Element>().ok()?;
+                if source.find_property("proxy").is_some()
+                    && let Some(proxy) = crate::client::proxy::get_proxy_settings()
+                {
+                    source.set_property("proxy", proxy);
+                }
+                None
+            });
+
             // Initialize the mpris server
 
+            #[cfg(target_os = "linux")]
             glib::spawn_future_local(glib::clone!(
                 #[weak(rename_to = imp)]
                 self,
                 async move {
                     if let Err(e) = imp.obj().initialize_mpris().await {
-                        warn!("Failed to initialize mpris server: {}", e);
+                        tracing::warn!("Failed to initialize mpris server: {}", e);
                     }
                 }
             ));
@@ -448,26 +460,28 @@ pub mod imp {
         }
 
         pub fn notify_song_changed(&self) {
-            let has_prev = self.prev_song().is_some();
-            let has_next = self.next_song().is_some();
-
-            self.obj().notify_mpris_song_changed(has_prev, has_next);
+            #[cfg(target_os = "linux")]
+            self.obj().notify_mpris_song_changed(self.prev_song().is_some(), self.next_song().is_some());
         }
 
         pub fn notify_playing(&self) {
+            #[cfg(target_os = "linux")]
             self.obj().notify_mpris_playing();
         }
 
         pub fn notify_paused(&self) {
+            #[cfg(target_os = "linux")]
             self.obj().notify_mpris_paused();
         }
 
         pub fn notify_stopped(&self) {
+            #[cfg(target_os = "linux")]
             self.obj().notify_mpris_stopped();
         }
 
-        pub fn notify_seeked(&self, position: i64) {
-            self.obj().notify_mpris_seeked(position);
+        pub fn notify_seeked(&self, _position: i64) {
+            #[cfg(target_os = "linux")]
+            self.obj().notify_mpris_seeked(_position);
         }
     }
 }

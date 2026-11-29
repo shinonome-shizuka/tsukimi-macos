@@ -182,7 +182,10 @@ impl MpvActor {
             mpv.set_option("auto-window-resize", "no")?;
             // GTK owns the viewport size; mpv should fit the video without resizing the viewport.
             mpv.set_option("keepaspect-window", "no")?;
+            #[cfg(target_os = "linux")]
             mpv.set_option("vo", "gpu-next")?;
+            #[cfg(target_os = "macos")]
+            mpv.set_option("vo", "libmpv")?;
 
             if gdk_hdr_enabled() {
                 mpv.set_option("target-colorspace-hint", "no")?;

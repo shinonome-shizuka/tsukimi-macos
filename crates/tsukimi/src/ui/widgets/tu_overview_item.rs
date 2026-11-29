@@ -55,6 +55,7 @@ pub mod imp {
         ListView,
         #[default]
         EpisodesView,
+        Playlist,
     }
 
     use crate::ui::{
@@ -169,7 +170,7 @@ impl TuItemOverlayPrelude for TuOverviewItem {
 
     fn card_options_ext(&self, item: &TuItem) -> CardOptions {
         let shape = match self.view_group() {
-            ViewGroup::EpisodesView => CardShape::Backdrop,
+            ViewGroup::EpisodesView | ViewGroup::Playlist => CardShape::Backdrop,
             ViewGroup::ListView if item.item_type() == EPISODE => CardShape::Backdrop,
             ViewGroup::ListView => CardShape::Portrait,
         };
@@ -217,6 +218,26 @@ impl TuOverviewItem {
         let imp = self.imp();
         let item = self.item();
         match self.view_group() {
+            ViewGroup::Playlist => {
+                imp.cover_frame.set_fixed_size(80, 45);
+                imp.overview.set_visible(false);
+                imp.detail_box.set_hexpand(true);
+                imp.detail_box.set_spacing(3);
+                imp.listlabel.set_lines(2);
+                imp.listlabel.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                imp.listlabel.set_text(&item.name());
+
+                let mut details = Vec::new();
+                if item.item_type() == EPISODE && item.index_number() > 0 {
+                    details.push(format!("S{} E{}", item.parent_index_number(), item.index_number()));
+                }
+                if item.run_time_ticks() > 0 {
+                    details.push(run_time_ticks_to_label(item.run_time_ticks()));
+                }
+                imp.label2.set_text(&details.join(" · "));
+                imp.label2.set_visible(!details.is_empty());
+                self.set_progress(item.played_percentage());
+            }
             ViewGroup::EpisodesView => {
                 imp.listlabel.set_text(&format!(
                     "S{}E{}: {}",

@@ -1,7 +1,9 @@
+#[cfg(target_os = "linux")]
 use glib::Object;
+use gtk::glib;
+#[cfg(target_os = "linux")]
 use gtk::{
     gdk::prelude::PaintableExt,
-    glib,
     subclass::prelude::*,
 };
 
@@ -12,12 +14,15 @@ use crate::{
             TrackKind,
             TrackSelection,
         },
-        mpv::contexted::ContextedMPV,
     },
 };
 
+#[cfg(target_os = "linux")]
 use gtk::gdk;
+#[cfg(target_os = "linux")]
+use super::ContextedMPV;
 
+#[cfg(target_os = "linux")]
 mod imp {
     use crate::{
         FRAME_CHANNEL,
@@ -222,7 +227,10 @@ mod imp {
         }
     }
 
-    impl MutsumiVideoSink {
+    #[cfg(target_os = "macos")]
+pub type MutsumiVideoSink = super::MPVGLArea;
+
+impl MutsumiVideoSink {
         fn setup_mpv(&self) {
             let display = gdk::Display::default().expect("Could not connect to display");
             let formats = display.dmabuf_formats();
@@ -253,22 +261,29 @@ mod imp {
     }
 }
 
+#[cfg(target_os = "linux")]
 glib::wrapper! {
     pub struct MutsumiVideoSink(ObjectSubclass<imp::MutsumiVideoSink>)
         @implements gdk::Paintable;
 }
 
+#[cfg(target_os = "linux")]
 impl Default for MutsumiVideoSink {
     fn default() -> Self {
         Self::new()
     }
 }
 
+#[cfg(target_os = "macos")]
+pub type MutsumiVideoSink = super::MPVGLArea;
+
 impl MutsumiVideoSink {
+    #[cfg(target_os = "linux")]
     pub fn new() -> Self {
         Object::builder().build()
     }
 
+    #[cfg(target_os = "linux")]
     pub fn mpv(&self) -> &ContextedMPV {
         &self.imp().mpv
     }
@@ -295,6 +310,7 @@ impl MutsumiVideoSink {
         ));
     }
 
+    #[cfg(target_os = "linux")]
     fn replace_texture(&self, texture: Option<gdk::Texture>) {
         let old_size = (self.intrinsic_width(), self.intrinsic_height());
         self.imp().texture.replace(texture);
@@ -307,6 +323,7 @@ impl MutsumiVideoSink {
     }
 
     // This would be useful for clearing the video area when stopping playback, to avoid showing the last frame.
+    #[cfg(target_os = "linux")]
     pub fn push_an_empty_texture(&self) {
         let bytes = glib::Bytes::from_static(&[0, 0, 0, 0]);
 

@@ -143,7 +143,7 @@ impl Session {
 pub struct JellyfinClient {
     pub session: ArcSwap<Session>,
     pub semaphore: tokio::sync::Semaphore,
-    pub client: Client,
+    client: ArcSwap<Client>,
     next_up_date_cache: Cache<NextUpDateKey, Option<DateTime<Utc>>>,
 }
 
@@ -208,7 +208,7 @@ impl Default for JellyfinClient {
         Self {
             session: ArcSwap::from_pointee(Session::empty()),
             semaphore: tokio::sync::Semaphore::new(SETTINGS.threads() as usize),
-            client: ReqClient::build(),
+            client: ArcSwap::from_pointee(ReqClient::build()),
             next_up_date_cache: Cache::builder()
                 .max_capacity(256)
                 .time_to_live(Duration::from_hours(2))
@@ -219,6 +219,10 @@ impl Default for JellyfinClient {
 }
 
 impl JellyfinClient {
+    pub fn replace_http_client(&self, client: Client) {
+        self.client.store(Arc::new(client));
+    }
+
     pub fn session(&self) -> arc_swap::Guard<Arc<Session>> {
         self.session.load()
     }
@@ -339,6 +343,7 @@ impl JellyfinClient {
         let (url, headers) = s.url_headers.as_ref().context("Client not initialized")?;
         Ok(self
             .client
+            .load()
             .request(method, url.join(path)?)
             .query(params)
             .headers(headers.clone()))
@@ -350,6 +355,7 @@ impl JellyfinClient {
         let url = build_base_url(build_url(server, port)?, server_type)?.join(path)?;
         Ok(self
             .client
+            .load()
             .request(method, url)
             .headers(build_headers(None, None, server_type)?))
     }
@@ -366,6 +372,7 @@ impl JellyfinClient {
         );
         Ok(self
             .client
+            .load()
             .request(method, url.join(path)?)
             .query(params)
             .headers(headers))

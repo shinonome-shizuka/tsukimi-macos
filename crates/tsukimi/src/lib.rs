@@ -9,6 +9,7 @@ mod config;
 mod gstl;
 mod macros;
 
+#[cfg(target_os = "linux")]
 mod mpris_common;
 mod ui;
 mod utils;
@@ -41,7 +42,7 @@ pub fn run() -> gtk::glib::ExitCode {
     // Initialize gettext
     unsafe { setlocale(LocaleCategory::LcAll, String::new()) };
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8").expect("Failed to set textdomain codeset");
-    bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR).expect("Invalid argument passed to bindtextdomain");
+    bindtextdomain(GETTEXT_PACKAGE, resource_directory(LOCALEDIR, "locale")).expect("Invalid argument passed to bindtextdomain");
 
     textdomain(GETTEXT_PACKAGE).expect("Invalid string passed to textdomain");
 
@@ -59,7 +60,20 @@ pub fn run() -> gtk::glib::ExitCode {
 }
 
 fn register_gio_resources() {
-    let path = std::path::Path::new(PKGDATADIR).join(GRESOURCE_FILE);
+    let path = resource_directory(PKGDATADIR, "").join(GRESOURCE_FILE);
     let resources = gtk::gio::Resource::load(path).expect("Failed to load resources.");
     gtk::gio::resources_register(&resources);
+}
+
+fn resource_directory(installed: &str, _subdir: &str) -> std::path::PathBuf {
+    #[cfg(target_os = "macos")]
+    if let Ok(executable) = std::env::current_exe()
+        && let Some(contents) = executable.parent().and_then(std::path::Path::parent)
+    {
+        let resources = contents.join("Resources");
+        if resources.join(GRESOURCE_FILE).is_file() {
+            return resources.join(_subdir);
+        }
+    }
+    std::path::PathBuf::from(installed)
 }

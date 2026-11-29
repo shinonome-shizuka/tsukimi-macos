@@ -677,7 +677,7 @@ template $MutsumiControlSidebar: Adw.NavigationPage {
                 }
             }
 
-            Adw.PreferencesGroup {
+            Adw.PreferencesGroup hardware_decoding {
                 title: _("Hardware decoding");
                 description: "--hwdec";
 
@@ -706,7 +706,7 @@ template $MutsumiControlSidebar: Adw.NavigationPage {
                     }
                 }
 
-                Adw.ActionRow {
+                Adw.ActionRow vaapi_row {
                     title: "vaapi";
                     activatable-widget: hwdec_group3;
                     subtitle: "requires --vo=gpu, --vo=vaapi or --vo=dmabuf-wayland (Linux only)";

@@ -426,13 +426,14 @@ impl ItemPage {
     }
 
     async fn setup_item(&self, id: &str, backdrop_source: Option<PictureSource>) {
+        let needs_detail_backdrop = backdrop_source.is_none();
         futures_util::join!(
             async {
                 if let Some(backdrop_source) = backdrop_source {
                     self.setup_background(backdrop_source).await;
                 }
             },
-            self.set_overview(id),
+            self.set_overview(id, needs_detail_backdrop),
             self.set_lists(id),
         );
     }
@@ -912,7 +913,7 @@ impl ItemPage {
         }
     }
 
-    pub async fn set_overview(&self, id: &str) {
+    async fn set_overview(&self, id: &str, needs_detail_backdrop: bool) {
         let id = id.to_string();
 
         let mut events = fetch_with_cache(
@@ -928,6 +929,19 @@ impl ItemPage {
                     #[weak(rename_to = obj)]
                     self,
                     async move {
+                        if needs_detail_backdrop
+                            && let Some(tag) = item.backdrop_image_tags.as_ref().and_then(|tags| tags.first())
+                        {
+                            let source = PictureSource::Item {
+                                id: item.id.clone(),
+                                tag: tag.clone(),
+                                image_type: BACKDROP,
+                                image_index: Some(0),
+                            };
+                            spawn(glib::clone!(#[weak] obj, async move {
+                                obj.setup_background(source).await;
+                            }));
+                        }
                         obj.set_logo(&item).await;
                         {
                             let mut str = String::new();

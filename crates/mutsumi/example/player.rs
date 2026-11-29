@@ -8,16 +8,17 @@ use mutsumi::{
 const DEFAULT_URL: &str = "https://youtu.be/LxnMg0I0LZM";
 
 fn main() {
-    #[cfg(feature = "profiling")]
+    #[cfg(all(target_os = "linux", feature = "profiling"))]
     let _profiling = mutsumi::start_proxy_profiling();
 
     tracing_subscriber::fmt()
         .with_max_level(tracing::Level::INFO)
         .init();
 
+    #[cfg(target_os = "linux")]
     mutsumi::enable_gdk_hdr();
-    mutsumi::init();
     mutsumi::force_gl_renderer();
+    mutsumi::init();
     mutsumi::set_mpv_initializer(|init| {
         init.set_property(
             "ytdl-raw-options",
@@ -59,6 +60,17 @@ fn main() {
             .subtitle(url.to_owned())
             .build();
 
+        #[cfg(target_os = "macos")]
+        // Start playback after GTK has painted the newly presented window.
+        let param = std::rc::Rc::new(param);
+        #[cfg(target_os = "macos")]
+        window.add_tick_callback(move |_, _| {
+            let player = player.clone();
+            let param = param.clone();
+            gtk::glib::idle_add_local_once(move || player.play(&param));
+            gtk::glib::ControlFlow::Break
+        });
+        #[cfg(not(target_os = "macos"))]
         player.play(&param);
     });
 

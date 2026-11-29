@@ -55,6 +55,12 @@ mod imp {
         #[property(get, set, construct_only)]
         pub window: OnceCell<Window>,
         #[template_child]
+        pub media_page: TemplateChild<adw::PreferencesPage>,
+        #[template_child]
+        pub gpu_context_group: TemplateChild<adw::PreferencesGroup>,
+        #[template_child]
+        pub proxy_entry: TemplateChild<adw::EntryRow>,
+        #[template_child]
         pub password_entry: TemplateChild<adw::PasswordEntryRow>,
         #[template_child]
         pub password_second_entry: TemplateChild<adw::PasswordEntryRow>,
@@ -201,6 +207,8 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
             let obj = self.obj();
+            #[cfg(target_os = "macos")]
+            self.media_page.remove(&*self.gpu_context_group);
             obj.set_sidebar();
             obj.set_picopactiy();
             obj.set_pic();
@@ -355,6 +363,31 @@ impl AccountSettings {
 
     pub fn bind_settings(&self) {
         let imp = self.imp();
+        imp.proxy_entry.set_text(&SETTINGS.string("proxy"));
+        imp.proxy_entry.connect_apply(glib::clone!(#[weak(rename_to = window)] self, move |row| {
+            let Some(proxy) = crate::client::proxy::normalize_proxy(&row.text()) else {
+                window.toast(gettext("Enter an HTTP proxy such as http://127.0.0.1:7890."));
+                row.add_css_class("error");
+                return;
+            };
+            let effective = if proxy.is_empty() {
+                crate::client::proxy::environment_proxy()
+            } else {
+                Some(proxy.clone())
+            };
+            let Ok(client) = crate::client::ReqClient::with_proxy(effective.as_deref()) else {
+                window.toast(gettext("Could not configure the proxy."));
+                return;
+            };
+            if SETTINGS.set_string("proxy", &proxy).is_err() {
+                window.toast(gettext("Could not save the proxy setting."));
+                return;
+            }
+            JELLYFIN_CLIENT.replace_http_client(client);
+            row.remove_css_class("error");
+            row.set_text(&proxy);
+            window.toast(gettext("Connection settings saved."));
+        }));
         SETTINGS
             .bind("is-blurenabled", &imp.backgroundblurcontrol.get(), "active")
             .build();
@@ -381,21 +414,24 @@ impl AccountSettings {
                 "selected",
             )
             .build();
-        let renderer_action_group = gio::SimpleActionGroup::new();
-        let renderer_action = gio::ActionEntry::builder("renderer")
-            .parameter_type(Some(&i32::static_variant_type()))
-            .state(SETTINGS.mpv_renderer().to_variant())
-            .activate(|_, action, parameter| {
-                let renderer = parameter
-                    .expect("Could not get renderer parameter.")
-                    .get::<i32>()
-                    .expect("The renderer parameter must be an i32.");
-                SETTINGS.set_mpv_renderer(renderer).unwrap();
-                action.set_state(&renderer.to_variant());
-            })
-            .build();
-        renderer_action_group.add_action_entries([renderer_action]);
-        self.insert_action_group("settings", Some(&renderer_action_group));
+        #[cfg(target_os = "linux")]
+        {
+            let renderer_action_group = gio::SimpleActionGroup::new();
+            let renderer_action = gio::ActionEntry::builder("renderer")
+                .parameter_type(Some(&i32::static_variant_type()))
+                .state(SETTINGS.mpv_renderer().to_variant())
+                .activate(|_, action, parameter| {
+                    let renderer = parameter
+                        .expect("Could not get renderer parameter.")
+                        .get::<i32>()
+                        .expect("The renderer parameter must be an i32.");
+                    SETTINGS.set_mpv_renderer(renderer).unwrap();
+                    action.set_state(&renderer.to_variant());
+                })
+                .build();
+            renderer_action_group.add_action_entries([renderer_action]);
+            self.insert_action_group("settings", Some(&renderer_action_group));
+        }
 
         SETTINGS
             .bind(

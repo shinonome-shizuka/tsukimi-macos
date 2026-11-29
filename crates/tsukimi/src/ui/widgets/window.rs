@@ -171,7 +171,7 @@ mod imp {
                 .set_model(Some(&self.mpv_playlist_selection));
             self.mpv_playlist.set_factory(Some(
                 gtk::SignalListItemFactory::new()
-                    .tu_overview_item(ViewGroup::EpisodesView, Default::default()),
+                    .tu_overview_item(ViewGroup::Playlist, Default::default()),
             ));
             self.mpv_control_sidebar
                 .set_player(Some(&self.mpvnav.imp().video.get()));
@@ -798,7 +798,11 @@ impl Window {
         let imp = self.imp();
         imp.stack.set_visible_child_name("mpv");
         self.prevent_suspend();
-        self.set_mpv_playlist(&episode_list);
+        self.set_mpv_playlist(if episode_list.is_empty() {
+            std::slice::from_ref(&item)
+        } else {
+            &episode_list
+        });
         imp.mpvnav
             .play(selected, item, episode_list, matcher, start_seconds);
     }
@@ -968,15 +972,19 @@ impl Window {
     }
 
     pub fn view_playlist(&self) {
-        let imp = self.imp();
-        imp.mpv_view.set_show_sidebar(!imp.mpv_view.shows_sidebar());
-        imp.mpv_view_stack.set_visible_child_name("playlist");
+        self.toggle_playback_sidebar("playlist");
     }
 
     pub fn view_control_sidebar(&self) {
+        self.toggle_playback_sidebar("control-bar");
+    }
+
+    fn toggle_playback_sidebar(&self, page: &str) {
         let imp = self.imp();
-        imp.mpv_view.set_show_sidebar(!imp.mpv_view.shows_sidebar());
-        imp.mpv_view_stack.set_visible_child_name("control-bar");
+        let show = !imp.mpv_view.shows_sidebar()
+            || imp.mpv_view_stack.visible_child_name().as_deref() != Some(page);
+        imp.mpv_view_stack.set_visible_child_name(page);
+        imp.mpv_view.set_show_sidebar(show);
     }
 
     #[template_callback]

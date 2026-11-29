@@ -73,6 +73,11 @@ pub mod imp {
             let width = obj.width() as f32;
             let height = obj.height() as f32;
 
+            if width <= 0.0 || height <= 0.0 || !self.backrevealer.reveals_child() {
+                self.parent_snapshot(snapshot);
+                return;
+            }
+
             let start_point = graphene::Point::new(0.0, 0.0);
             let end_point = graphene::Point::new(0.0, height);
             let rect = graphene::Rect::new(0.0, 0.0, width, height);
@@ -115,7 +120,17 @@ pub mod imp {
                 gdk::RGBA::new(1.0, 1.0, 1.0, 0.2)
             };
 
-            snapshot.append_color(&mask, &graphene::Rect::new(0.0, upper_height, width, 300.0));
+            let mut clear = mask;
+            clear.set_alpha(0.0);
+            snapshot.append_linear_gradient(
+                &rect,
+                &graphene::Point::new(0.0, upper_height),
+                &end_point,
+                &[
+                    gtk::gsk::ColorStop::new(0.0, clear),
+                    gtk::gsk::ColorStop::new(1.0, mask),
+                ],
+            );
 
             snapshot.pop();
             snapshot.restore();

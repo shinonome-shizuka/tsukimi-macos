@@ -5,15 +5,11 @@ use gtk::{
     subclass::prelude::*,
 };
 
+use crate::video::mpv::contexted::ContextedMPV;
+#[cfg(target_os = "linux")]
 use crate::{
     PlayParams,
-    video::{
-        backend::{
-            TrackKind,
-            TrackSelection,
-        },
-        mpv::contexted::ContextedMPV,
-    },
+    video::backend::{TrackKind, TrackSelection},
 };
 
 use super::{
@@ -41,15 +37,13 @@ mod imp {
 
     use tokio::sync::oneshot;
 
+    #[cfg(target_os = "linux")]
     use gdk_x11::X11Display;
 
     use glib::subclass::Signal;
     use glow::HasContext;
     use gtk::{
-        gdk::{
-            Display,
-            GLContext,
-        },
+        gdk::GLContext,
         glib,
         prelude::*,
     };
@@ -115,13 +109,15 @@ mod imp {
                 return;
             };
 
-            self.setup_mpv(gl_context, obj.display());
+            self.setup_mpv(gl_context);
 
             glib::spawn_future_local(glib::clone!(
                 #[weak]
                 obj,
                 async move {
                     while RENDER_UPDATE.rx.recv_async().await.is_ok() {
+                        #[cfg(target_os = "macos")]
+                        obj.set_opacity(1.0);
                         obj.queue_render();
                     }
                 }
@@ -152,8 +148,8 @@ mod imp {
     }
 
     impl MPVGLArea {
-        fn setup_mpv(&self, gl_context: GLContext, display: Display) {
-            let mut render_params = vec![
+        fn setup_mpv(&self, gl_context: GLContext) {
+            let render_params = vec![
                 RenderParam::ApiType(RenderParamApiType::OpenGl),
                 RenderParam::InitParams(OpenGLInitParams {
                     get_proc_address,
@@ -165,11 +161,16 @@ mod imp {
             // displays.
             //
             // https://github.com/mpv-player/mpv/blob/86e12929aa0bbc61946d3804982acf887786a7cb/include/mpv/render_gl.h#L91
-            if let Ok(display_wrapper) = display.clone().downcast::<X11Display>() {
-                render_params.push(RenderParam::X11Display(
-                    unsafe { display_wrapper.xdisplay() } as *const c_void,
-                ));
-            }
+            #[cfg(target_os = "linux")]
+            let render_params = {
+                let mut render_params = render_params;
+                if let Ok(display_wrapper) = self.obj().display().downcast::<X11Display>() {
+                    render_params.push(RenderParam::X11Display(
+                        unsafe { display_wrapper.xdisplay() } as *const c_void,
+                    ));
+                }
+                render_params
+            };
 
             let (arc_tx, arc_rx) = oneshot::channel::<Arc<Mpv>>();
 
@@ -183,6 +184,7 @@ mod imp {
                 self,
                 async move {
                     let mpv = arc_rx.await.expect("Actor dropped sender");
+                    imp.obj().make_current();
                     let mut ctx = mpv
                         .create_render_context(render_params)
                         .expect("Failed creating render context");
@@ -238,7 +240,10 @@ impl MPVGLArea {
     pub fn mpv(&self) -> &ContextedMPV {
         &self.imp().mpv
     }
+}
 
+#[cfg(target_os = "linux")]
+impl MPVGLArea {
     pub fn play(&self, source: PlayParams) {
         let url = source.url().into_owned();
         let start_time = source.start_time;

@@ -181,6 +181,14 @@
         <child>
           <object class="AdwPreferencesGroup">
             <property name="title" translatable="yes">Network</property>
+            <property name="description" translatable="yes">Use an HTTP proxy for server requests and playback. Leave empty for the default connection.</property>
+            <child>
+              <object class="AdwEntryRow" id="proxy_entry">
+                <property name="title" translatable="yes">HTTP Proxy</property>
+                <property name="show-apply-button">True</property>
+                <property name="input-purpose">url</property>
+              </object>
+            </child>
             <child>
               <object class="AdwSpinRow" id="threadspinrow">
                 <property name="title" translatable="yes">Threads</property>
@@ -343,7 +351,7 @@
       </object>
     </child>
     <child>
-      <object class="AdwPreferencesPage">
+      <object class="AdwPreferencesPage" id="media_page">
         <property name="title" translatable="yes">Media</property>
         <property name="name">media</property>
         <property name="icon-name">audio-x-generic-symbolic</property>
@@ -401,7 +409,7 @@
           </object>
         </child>
         <child>
-          <object class="AdwPreferencesGroup">
+          <object class="AdwPreferencesGroup" id="gpu_context_group">
             <property name="description" translatable="yes">GPU Context</property>
             <child>
               <object class="AdwActionRow">

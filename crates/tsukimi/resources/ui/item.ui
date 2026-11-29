@@ -208,6 +208,7 @@
                                             <child>
                                               <object class="ItemActionsBox" id="actionbox">
                                                 <property name="is-playable">True</property>
+                                                <property name="margin-top">0</property>
                                               </object>
                                             </child>
                                           </object>

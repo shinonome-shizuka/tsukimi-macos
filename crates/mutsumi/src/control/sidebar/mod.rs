@@ -32,6 +32,10 @@ mod imp {
         pub show_buffer_speed: Cell<bool>,
 
         #[template_child]
+        pub hardware_decoding: TemplateChild<adw::PreferencesGroup>,
+        #[template_child]
+        pub vaapi_row: TemplateChild<adw::ActionRow>,
+        #[template_child]
         pub playback_speed_adj: TemplateChild<gtk::Adjustment>,
         #[template_child]
         pub seek_backward_adj: TemplateChild<gtk::Adjustment>,
@@ -121,6 +125,8 @@ mod imp {
             self.parent_constructed();
 
             let obj = self.obj();
+            #[cfg(target_os = "macos")]
+            self.hardware_decoding.remove(&*self.vaapi_row);
             obj.set_show_buffer_speed(true);
             obj.bind_actions();
         }
@@ -532,6 +538,7 @@ pub fn match_sub_border_style<'a>(matcher: i32) -> &'a str {
 pub fn match_hwdec_interop<'a>(matcher: i32) -> &'a str {
     match matcher {
         1 => "auto-safe",
+        #[cfg(target_os = "linux")]
         2 => "vaapi",
         _ => "no",
     }

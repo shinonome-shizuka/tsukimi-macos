@@ -27,6 +27,8 @@ mod imp {
         pub player: MutsumiVideoPlayer,
         pub position: Cell<f64>,
         pub paused: Cell<bool>,
+        #[cfg(target_os = "macos")]
+        pub play_request: Cell<u64>,
     }
 
     impl Default for MPVPlaySink {
@@ -35,6 +37,8 @@ mod imp {
                 player: MutsumiVideoPlayer::new(),
                 position: Cell::new(0.0),
                 paused: Cell::new(true),
+                #[cfg(target_os = "macos")]
+                play_request: Cell::new(0),
             }
         }
     }
@@ -61,7 +65,13 @@ mod imp {
         }
     }
 
-    impl WidgetImpl for MPVPlaySink {}
+    impl WidgetImpl for MPVPlaySink {
+        #[cfg(target_os = "macos")]
+        fn unmap(&self) {
+            self.obj().next_play_request();
+            self.parent_unmap();
+        }
+    }
     impl BinImpl for MPVPlaySink {}
 }
 
@@ -94,14 +104,48 @@ impl MPVPlaySink {
     pub fn play(&self, url: &str, start_seconds: f64) {
         let url = JELLYFIN_CLIENT.resolve_url(url);
 
-        let (imp, player) = (self.imp(), self.player());
-        info!("Now Playing: {}", url);
+        let imp = self.imp();
+        info!("Starting video playback");
 
         imp.position.set(start_seconds);
         imp.paused.set(false);
 
+        #[cfg(target_os = "macos")]
+        {
+            // Give the newly visible player a paint cycle before starting its media clock.
+            let request = self.next_play_request();
+            self.add_tick_callback(move |sink, _| {
+                let sink = sink.downgrade();
+                let url = url.clone();
+                glib::idle_add_local_once(move || {
+                    if let Some(sink) = sink.upgrade()
+                        && sink.imp().play_request.get() == request
+                        && sink.is_mapped()
+                    {
+                        sink.start_playback(&url, start_seconds);
+                    }
+                });
+                glib::ControlFlow::Break
+            });
+        }
+        #[cfg(not(target_os = "macos"))]
+        self.start_playback(&url, start_seconds);
+    }
+
+    #[cfg(target_os = "macos")]
+    fn next_play_request(&self) -> u64 {
+        let generation = &self.imp().play_request;
+        let next = generation.get().wrapping_add(1);
+        generation.set(next);
+        next
+    }
+
+    fn start_playback(&self, url: &str, start_seconds: f64) {
+        let player = self.player();
+        let proxy = crate::client::proxy::get_proxy_settings().unwrap_or_default();
+        player.set_property("http-proxy", proxy);
         player.set_start(start_seconds);
-        player.load_video(&url);
+        player.load_video(url);
         player.pause(false);
     }
 
@@ -183,6 +227,8 @@ impl MPVPlaySink {
     }
 
     pub fn stop(&self) {
+        #[cfg(target_os = "macos")]
+        self.next_play_request();
         self.imp().paused.set(true);
         self.player().stop();
     }

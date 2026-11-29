@@ -5,12 +5,14 @@ mod area;
 mod contexted;
 mod logging;
 mod paintable;
+#[cfg(target_os = "linux")]
 mod proxy;
 
 pub use actor::*;
 pub use area::*;
 pub use contexted::*;
 pub use paintable::*;
+#[cfg(target_os = "linux")]
 pub use proxy::*;
 
 use flume::{
@@ -73,9 +75,12 @@ fn epoxy_library() -> &'static libloading::Library {
 
     static EPOXY: OnceLock<libloading::Library> = OnceLock::new();
 
+    // GTK already links libepoxy on macOS. Resolve its symbols from the loaded image.
+    #[cfg(target_os = "macos")]
+    return EPOXY.get_or_init(|| libloading::os::unix::Library::this().into());
+
+    #[cfg(not(target_os = "macos"))]
     EPOXY.get_or_init(|| {
-        #[cfg(target_os = "macos")]
-        let filename = "libepoxy.0.dylib";
         #[cfg(all(unix, not(target_os = "macos")))]
         let filename = "libepoxy.so.0";
         #[cfg(windows)]

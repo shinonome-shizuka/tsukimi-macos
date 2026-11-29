@@ -2433,8 +2433,6 @@ msgstr ""
 #~ msgid "Daily Recommend"
 #~ msgstr "每日推薦"
 
-#~ msgid "HTTP Proxy"
-#~ msgstr "HTTP 代理"
 
 #~ msgid "Video Settings"
 #~ msgstr "影片設定"
@@ -2491,3 +2489,21 @@ msgstr ""
 
 #~ msgid "config=true"
 #~ msgstr "開啟配置"
+
+msgid "HTTP Proxy"
+msgstr "HTTP 代理"
+
+msgid "Use an HTTP proxy for server requests and playback. Leave empty for the default connection."
+msgstr "為伺服器請求和播放使用 HTTP 代理。留空使用預設連線。"
+
+msgid "Enter an HTTP proxy such as http://127.0.0.1:7890."
+msgstr "請輸入 HTTP 代理位址，例如 http://127.0.0.1:7890。"
+
+msgid "Could not configure the proxy."
+msgstr "無法設定代理。"
+
+msgid "Could not save the proxy setting."
+msgstr "無法儲存代理設定。"
+
+msgid "Connection settings saved."
+msgstr "連線設定已儲存。"
