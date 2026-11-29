@@ -1,3 +1,34 @@
+# Tsukimi for macOS
+
+这是 [tsukinaha/tsukimi](https://github.com/tsukinaha/tsukimi) 的非官方 macOS 移植版，可在 Mac 上连接 Emby 服务器并播放媒体。Tsukimi 客户端和 Mutsumi 播放器来自上游，本分支的改动列在下方。
+
+## 下载与安装
+
+**仅在 Apple Silicon Mac（macOS 27.3）上测试过。** 当前发布包为 arm64，使用 ad hoc 签名，未经 Apple 公证。
+
+1. 使用安装在 `/opt/homebrew` 的 Homebrew 安装运行依赖：
+
+   ```sh
+   brew install mpv gstreamer gtk4 libadwaita adwaita-icon-theme
+   ```
+
+2. 从 [macOS Release](https://github.com/shinonome-shizuka/tsukimi-macos/releases/tag/v26.11.1-macos.1) 下载 `Tsukimi-26.11.1-macOS-arm64.zip`，解压后将 `Tsukimi.app` 拖入「应用程序」。
+
+## 本分支的改动
+
+- **视频播放**：Mutsumi 示例和 Tsukimi 客户端在 macOS 上通过 GtkGLArea 和 libmpv 渲染视频。隔离了依赖 Wayland、DMA-BUF 和 X11 的代码，并修复了开始播放时的丢帧问题。
+- **HTTP 代理**：可在账号设置中指定代理地址，供 Emby API 请求和播放器加载媒体时使用。
+- **播放器界面**：在 macOS 上隐藏 Linux 专用的 GPU 后端选项，调整播放列表和高级设置侧栏的排版。
+- **剧集详情与图标**：修复从单集进入详情页时可能漏载的剧集背景图，平滑背景遮罩并对齐播放和收藏按钮。应用包补齐了编辑等操作使用的图标。
+- **应用打包**：新增 [macOS 打包脚本](scripts/build-macos-local.sh)，将可执行文件、Tsukimi 应用图标、界面资源、翻译和设置打包为 `Tsukimi.app`。
+
+## 上游 README 原文
+
+以下保留移植起点的英文 README，包括上游项目截图、Linux 安装说明、许可与致谢。[查看上游原文（7dbc627）](https://github.com/tsukinaha/tsukimi/blob/7dbc627dce6dc6261971c6e789d18c29cb7428b0/README.md)
+
+<details>
+<summary>Tsukimi upstream README (English)</summary>
+
 # tsukimi
 A simple third-party Jellyfin client for Linux.
 
@@ -98,3 +129,5 @@ Fonts used in screenshots: <a href="https://github.com/lxgw/LxgwWenKai-Screen">L
 <br />
 Anime in screenshots: <a href="https://goodbyelara.com/">さよならララ</a>
 </sup>
+
+</details>
