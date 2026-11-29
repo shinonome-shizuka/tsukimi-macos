@@ -20,7 +20,7 @@ use crate::{
                 THUMB,
             },
             item_type::{
-                EPISODE,
+                BOX_SET, EPISODE, MOVIE, SERIES,
                 SEASON,
             },
         },
@@ -75,6 +75,9 @@ impl CardShape {
     pub fn resolve(self, items: &[SimpleListItem]) -> Self {
         if self != Self::Auto {
             return self;
+        }
+        if items.iter().any(|item| matches!(item.item_type.as_str(), MOVIE | SERIES | EPISODE | SEASON | BOX_SET)) {
+            return Self::Portrait;
         }
         let mut ratios = items
             .iter()
@@ -257,7 +260,7 @@ pub fn select_picture_source(item: &TuItem, options: CardOptions) -> Option<Pict
         return Some(source);
     }
 
-    if prefer_parent_poster
+    if (prefer_parent_poster || card_shape == CardShape::Portrait)
         && !prefer_thumb
         && item.item_type() == EPISODE
         && let Some(source) = parent_primary_source(item).or_else(|| series_primary_source(item))

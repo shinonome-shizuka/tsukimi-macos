@@ -99,6 +99,8 @@ pub mod imp {
         #[template_child]
         pub detail_box: TemplateChild<gtk::Box>,
         #[template_child]
+        pub header_box: TemplateChild<gtk::Box>,
+        #[template_child]
         pub overlay_button_box: TemplateChild<gtk::Box>,
     }
 
@@ -124,6 +126,13 @@ pub mod imp {
             self.parent_constructed();
             let obj = self.obj();
             obj.add_controller(obj.gesture_click());
+            self.listlabel.connect_query_tooltip(|label, _, _, _, tooltip| {
+                if !label.layout().is_ellipsized() {
+                    return false;
+                }
+                tooltip.set_text(Some(&label.text()));
+                true
+            });
         }
 
         fn dispose(&self) {
@@ -239,27 +248,30 @@ impl TuOverviewItem {
                 self.set_progress(item.played_percentage());
             }
             ViewGroup::EpisodesView => {
+                imp.header_box.set_orientation(gtk::Orientation::Vertical);
+                imp.header_box.set_spacing(3);
+                imp.detail_box.set_spacing(3);
+                imp.listlabel.set_lines(1);
+                imp.listlabel.set_max_width_chars(24);
+                imp.listlabel.set_ellipsize(gtk::pango::EllipsizeMode::End);
                 imp.listlabel.set_text(&format!(
                     "S{}E{}: {}",
                     item.parent_index_number(),
                     item.index_number(),
                     item.name()
                 ));
-                imp.cover_frame
-                    .set_fixed_size(TU_ITEM_VIDEO_SIZE.0, TU_ITEM_VIDEO_SIZE.1);
+                imp.cover_frame.set_fixed_size(240, 135);
+                imp.time_label.set_visible(item.premiere_date().is_some());
                 if let Some(premiere_date) = item.premiere_date() {
-                    imp.time_label.set_visible(true);
                     imp.time_label
                         .set_text(&premiere_date.format("%Y-%m-%d").unwrap_or_default());
                 }
                 imp.label2
                     .set_text(&run_time_ticks_to_label(item.run_time_ticks()));
-                imp.overview.set_text(Some(
-                    &item
-                        .overview()
-                        .unwrap_or_else(|| gettext("No Inscriptions"))
-                        .replace(['\n', '\r'], " "),
-                ));
+                let overview = item.overview().unwrap_or_default();
+                imp.overview.set_visible(!overview.trim().is_empty());
+                imp.overview.set_min_lines(1);
+                imp.overview.set_text(Some(&overview.replace(['\n', '\r'], " ")));
                 self.set_progress(self.item().played_percentage());
             }
             ViewGroup::ListView => {
@@ -317,6 +329,12 @@ impl TuOverviewItem {
             }
         }
         self.set_picture();
-        self.set_tooltip_text(Some(&item.name()));
+        let episode_card = self.view_group() == ViewGroup::EpisodesView;
+        imp.listlabel.set_has_tooltip(episode_card);
+        if episode_card {
+            self.set_tooltip_text(None);
+        } else {
+            self.set_tooltip_text(Some(&item.name()));
+        }
     }
 }

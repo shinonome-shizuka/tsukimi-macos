@@ -833,10 +833,16 @@ impl Window {
 
     #[template_callback]
     pub fn on_liked_update(&self) {
-        if let Some(likedpage) = self.imp().likedpage.child().and_downcast::<LikedPage>() {
-            likedpage.update();
-        }
+        self.refresh_visible_favourites();
         self.likedpage();
+    }
+
+    pub fn refresh_visible_favourites(&self) {
+        if let Some(page) = self.imp().likedpage.child().and_downcast::<LikedPage>()
+            && page.is_mapped()
+        {
+            page.update();
+        }
     }
 
     pub fn remove_all(&self) {

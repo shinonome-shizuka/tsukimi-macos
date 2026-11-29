@@ -14,7 +14,7 @@
    brew install mpv gstreamer gtk4 libadwaita adwaita-icon-theme
    ```
 
-2. 从 [macOS Release](https://github.com/shinonome-shizuka/tsukimi-macos/releases/tag/v26.11.1-macos.1) 下载 `Tsukimi-26.11.1-macOS-arm64.zip`，解压后将 `Tsukimi.app` 拖入「应用程序」。
+2. 从 [macOS Release](https://github.com/shinonome-shizuka/tsukimi-macos/releases/latest) 下载 `Tsukimi-26.11.1-macos.2-arm64.zip`，解压后将 `Tsukimi.app` 拖入「应用程序」。
 
 ## 本分支的改动
 
@@ -22,6 +22,7 @@
 - **HTTP 代理**：可在账号设置中指定代理地址，供 Emby API 请求和播放器加载媒体时使用。
 - **播放器界面**：在 macOS 上隐藏 Linux 专用的 GPU 后端选项，调整播放列表和高级设置侧栏的排版。
 - **剧集详情与图标**：修复从单集进入详情页时可能漏载的剧集背景图，平滑背景遮罩并对齐播放和收藏按钮。应用包补齐了编辑等操作使用的图标。
+- **浏览和选集**：搜索结果采用竖版海报瀑布流，首页 Library 使用横版入口。收藏页会随收藏状态更新。剧集支持在分组内切换排序，续看时自动定位到对应季、分组和集。
 - **应用打包**：新增 [macOS 打包脚本](scripts/build-macos-local.sh)，将可执行文件、Tsukimi 应用图标、界面资源、翻译和设置打包为 `Tsukimi.app`。
 
 ## 上游 README 原文

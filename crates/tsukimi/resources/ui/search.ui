@@ -151,8 +151,28 @@
                     <property name="name">result</property>
                     <property name="title">Result</property>
                     <property name="child">
-                      <object class="TuViewScrolled" id="searchscrolled">
-
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <child>
+                          <object class="GtkScrolledWindow" id="searchscrolled">
+                            <property name="vexpand">true</property>
+                            <property name="hscrollbar-policy">never</property>
+                            <child>
+                              <object class="GtkBox" id="posters">
+                                <property name="margin-start">12</property>
+                                <property name="margin-end">12</property>
+                                <property name="margin-top">6</property>
+                                <property name="margin-bottom">16</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="AdwSpinner" id="page_spinner">
+                            <property name="visible">false</property>
+                            <property name="height-request">24</property>
+                          </object>
+                        </child>
                       </object>
                     </property>
                   </object>

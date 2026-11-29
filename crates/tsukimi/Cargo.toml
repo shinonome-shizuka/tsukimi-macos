@@ -70,3 +70,6 @@ gdk-wayland = { workspace = true, features = [
   "v4_18",
   "wayland_crate",
 ] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+image-webp = "0.2"

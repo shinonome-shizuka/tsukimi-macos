@@ -13,7 +13,6 @@ use super::{
     },
     tu_item::{
         CardOptions,
-        CardShape,
     },
 };
 use crate::{
@@ -142,12 +141,7 @@ impl ListPage {
             page.set_list_type(list_type);
             let is_resume = list_type == ListType::Resume;
             page.set_card_options(CardOptions {
-                shape: if is_resume {
-                    CardShape::Backdrop
-                } else {
-                    CardShape::default()
-                },
-                prefer_thumb: is_resume,
+                prefer_parent_poster: true,
                 ..Default::default()
             });
             page.set_is_resume(is_resume);

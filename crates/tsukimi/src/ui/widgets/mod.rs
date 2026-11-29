@@ -38,6 +38,7 @@ pub mod player_toolbar;
 pub mod refresh_dialog;
 pub mod scale_revealer;
 pub mod search;
+mod search_posters;
 pub mod server_action_row;
 pub mod server_panel;
 pub mod single_grid;

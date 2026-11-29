@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
   <gresource prefix="/moe/tsuna/tsukimi/icons/scalable/actions/">
+    <file alias="episode-play-filled-symbolic.svg">icons/scalable/actions/episode-play-filled-symbolic.svg</file>
+    <file alias="heart-filled-symbolic.svg">icons/scalable/actions/heart-filled-symbolic.svg</file>
+    <file alias="heart-outline-symbolic.svg">icons/scalable/actions/heart-outline-symbolic.svg</file>
     <file alias="applications-system-symbolic.svg">icons/adwaita/applications-system-symbolic.svg</file>
     <file alias="avatar-default-symbolic.svg">icons/adwaita/avatar-default-symbolic.svg</file>
     <file alias="document-edit-symbolic.svg">icons/adwaita/document-edit-symbolic.svg</file>

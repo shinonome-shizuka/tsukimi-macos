@@ -90,12 +90,17 @@ where
     async fn perform_action(&self, action: Action) {
         let id = self.item().id();
         let series_id = self.item().series_id();
+        let window = self.root().and_downcast::<Window>();
+        let favourite_changed = matches!(action, Action::Like | Action::Unlike);
         self.update_state(&action);
         let result =
             spawn_tokio(async move { Self::perform_action_inner(id, series_id, &action).await });
 
         match result.await {
-            Ok(_) => self.toast(gettext("Success")),
+            Ok(_) => {
+                if favourite_changed && let Some(window) = window { window.refresh_visible_favourites(); }
+                self.toast(gettext("Success"));
+            }
             Err(e) => {
                 self.toast(e.to_user_facing());
             }

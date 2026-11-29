@@ -1,51 +1,25 @@
 use glib::Object;
-use gtk::{
-    gio,
-    glib,
-    prelude::*,
-    subclass::prelude::*,
-    template_callbacks,
-};
+use gtk::{gio, glib, prelude::*, subclass::prelude::*, template_callbacks};
 
 use adw::prelude::*;
 
 use crate::{
-    client::{
-        error::UserFacingError,
-        jellyfin_client::JELLYFIN_CLIENT,
-        structs::*,
-    },
+    client::{error::UserFacingError, jellyfin_client::JELLYFIN_CLIENT, structs::*},
     ui::provider::tu_item::TuItem,
-    utils::{
-        spawn,
-        spawn_tokio,
-    },
+    utils::{spawn, spawn_tokio},
 };
 
-use super::{
-    filter_panel::FilterPanelDialog,
-    utils::GlobalToast,
-};
+use super::{filter_panel::FilterPanelDialog, utils::GlobalToast};
 
 mod imp {
 
-    use std::{
-        cell::OnceCell,
-        sync::atomic::Ordering,
-    };
+    use std::cell::{Cell, OnceCell, RefCell};
 
     use glib::subclass::InitializingObject;
-    use gtk::{
-        CompositeTemplate,
-        glib,
-        subclass::prelude::*,
-    };
+    use gtk::{CompositeTemplate, glib, subclass::prelude::*};
 
     use crate::{
-        ui::widgets::{
-            filter_panel::FilterPanelDialog,
-            tuview_scrolled::TuViewScrolled,
-        },
+        ui::widgets::{filter_panel::FilterPanelDialog, search_posters::PosterLayout},
         utils::spawn,
     };
 
@@ -56,7 +30,15 @@ mod imp {
         #[template_child]
         pub searchentry: TemplateChild<gtk::SearchEntry>,
         #[template_child]
-        pub searchscrolled: TemplateChild<TuViewScrolled>,
+        pub searchscrolled: TemplateChild<gtk::ScrolledWindow>,
+        #[template_child]
+        pub posters: TemplateChild<gtk::Box>,
+        #[template_child]
+        pub page_spinner: TemplateChild<adw::Spinner>,
+        pub generation: Cell<u64>,
+        pub loaded: Cell<u32>,
+        pub has_more: Cell<bool>,
+        pub query: RefCell<String>,
         #[template_child]
         pub recommend_group: TemplateChild<gtk::ListBox>,
         #[template_child]
@@ -105,27 +87,20 @@ mod imp {
         fn constructed(&self) {
             let obj = self.obj();
             self.parent_constructed();
-            self.searchscrolled.connect_end_edge_reached(glib::clone!(
+            use gtk::prelude::*;
+            self.posters
+                .set_layout_manager(Some(glib::Object::new::<PosterLayout>()));
+            self.searchscrolled.connect_edge_reached(glib::clone!(
                 #[weak]
                 obj,
-                move |scrolled, lock| {
-                    spawn(glib::clone!(
-                        #[weak]
-                        obj,
-                        #[weak]
-                        scrolled,
-                        async move {
-                            scrolled.reveal_spinner(true);
-
-                            let search_results = obj.get_search_results::<true>().await;
-
-                            scrolled.set_store::<false>(search_results.items);
-
-                            scrolled.reveal_spinner(false);
-
-                            lock.store(false, Ordering::SeqCst);
-                        },
-                    ))
+                move |_, edge| {
+                    if edge == gtk::PositionType::Bottom {
+                        spawn(glib::clone!(
+                            #[weak]
+                            obj,
+                            async move { obj.load_next_page().await }
+                        ));
+                    }
                 }
             ));
             obj.update();
@@ -221,31 +196,74 @@ impl SearchPage {
             imp.recommend_group.append(&action_row);
         }
 
-        imp.stack.set_visible_child_name("recommend");
+        if imp.generation.get() == 0 {
+            imp.stack.set_visible_child_name("recommend");
+        }
     }
 
     #[template_callback]
     async fn on_search_activate(&self) {
         let imp = self.imp();
 
-        let search_results = self.get_search_results::<false>().await;
-
-        if search_results.items.is_empty() {
-            imp.stack.set_visible_child_name("fallback");
+        let generation = imp.generation.get() + 1;
+        imp.generation.set(generation);
+        imp.query.replace(imp.searchentry.text().to_string());
+        imp.has_more.set(false);
+        imp.page_spinner.set_visible(false);
+        imp.stack.set_visible_child_name("loading");
+        let results = self.get_search_results(0).await.unwrap_or_default();
+        if imp.generation.get() != generation {
             return;
-        };
-
-        imp.searchscrolled.set_store::<true>(search_results.items);
-
-        imp.stack.set_visible_child_name("result");
+        }
+        while let Some(child) = imp.posters.first_child() {
+            imp.posters.remove(&child);
+        }
+        imp.loaded.set(0);
+        imp.searchscrolled.vadjustment().set_value(0.0);
+        if results.items.is_empty() {
+            imp.stack.set_visible_child_name("fallback");
+        } else {
+            self.append_page(results);
+            imp.stack.set_visible_child_name("result");
+        }
     }
 
-    pub async fn get_search_results<const F: bool>(&self) -> List {
+    fn append_page(&self, results: List) {
+        let imp = self.imp();
+        let count = results.items.len() as u32;
+        imp.loaded.set(imp.loaded.get() + count);
+        imp.has_more
+            .set(count > 0 && imp.loaded.get() < results.total_record_count);
+        for item in results.items {
+            super::search_posters::append(&imp.posters, item);
+        }
+    }
+
+    async fn load_next_page(&self) {
+        let imp = self.imp();
+        if !imp.has_more.get()
+            || imp.page_spinner.is_visible()
+            || imp.searchentry.text().as_str() != imp.query.borrow().as_str()
+        {
+            return;
+        }
+        let generation = imp.generation.get();
+        imp.page_spinner.set_visible(true);
+        let results = self.get_search_results(imp.loaded.get()).await;
+        if generation == imp.generation.get() {
+            if let Some(results) = results {
+                self.append_page(results);
+            }
+            imp.page_spinner.set_visible(false);
+        }
+    }
+
+    async fn get_search_results(&self, n_items: u32) -> Option<List> {
         let imp = self.imp();
 
         let search_content = imp.searchentry.text().to_string();
         if search_content.len() < 2 {
-            return List::default();
+            return None;
         }
         let search_filter = {
             let mut filter = Vec::new();
@@ -274,17 +292,10 @@ impl SearchPage {
                 filter.push("Episode");
             }
             if filter.is_empty() {
-                return List::default();
+                return None;
             }
             filter
         };
-        let n_items = if F {
-            imp.searchscrolled.n_items()
-        } else {
-            imp.stack.set_visible_child_name("loading");
-            0
-        };
-
         let filters_list = imp
             .filter_panel
             .get()
@@ -309,10 +320,10 @@ impl SearchPage {
         })
         .await
         {
-            Ok(list) => list,
+            Ok(list) => Some(list),
             Err(e) => {
                 self.toast(e.to_user_facing());
-                List::default()
+                None
             }
         }
     }

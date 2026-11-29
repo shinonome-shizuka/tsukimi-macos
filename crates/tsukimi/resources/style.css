@@ -158,10 +158,46 @@ button.star.interacted:not(.starred) image {
   border-radius: 10px;
 }
 
+listview.horizontal-listview {
+  background-color: var(--view-bg-color);
+}
+
+.episode-strip {
+  border-radius: 12px;
+  background-image: linear-gradient(to bottom,
+    alpha(var(--view-bg-color), 0.55),
+    alpha(var(--view-bg-color), 0.88) 72%,
+    alpha(var(--view-bg-color), 0.94));
+  box-shadow: inset 0 1px alpha(var(--view-fg-color), 0.08);
+}
+
+.episode-strip listview.horizontal-listview {
+  background-color: transparent;
+}
+
 .horizontal-listview>row {
   margin-left: 9px;
   margin-right: 9px;
   border-radius: 10px;
+}
+
+/* The horizontal row fills the strip height. Highlight only its episode cover. */
+listview.horizontal-listview > row:hover,
+listview.horizontal-listview > row:selected,
+listview.horizontal-listview > row:active {
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+
+listview.horizontal-listview > row:hover .cover-progress-frame {
+  outline: 1px solid alpha(currentColor, 0.55);
+  outline-offset: -1px;
+}
+
+listview.horizontal-listview > row:selected .cover-progress-frame {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
 }
 
 .vertical-listview>row {
@@ -429,3 +465,53 @@ progressbar.accent > trough > progress {
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
     }
 }
+
+button.search-poster {
+  padding: 0;
+  border: none;
+}
+
+.episode-title-logo {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
+
+.episode-hero-panel {
+  color: #fff;
+  background-image: linear-gradient(to bottom,
+    transparent, rgba(20, 19, 26, 0.38) 32%,
+    rgba(19, 18, 26, 0.66) 70%, rgba(19, 18, 26, 0.84));
+}
+
+.episode-kicker { font-family: "PingFang SC", sans-serif; font-size: 12.5px; font-weight: 650; }
+.episode-name { font-family: "PingFang SC", sans-serif; font-size: 27px; font-weight: 700; }
+.episode-metadata { letter-spacing: 0.4px; }
+.episode-score { color: #ffdd91; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+
+.episode-hero-panel button.episode-play {
+  background: #e9ecff;
+  color: #1b2137;
+  border-radius: 12px;
+  padding: 0 8px 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.episode-hero-panel button.episode-play:hover { background: #fafaff; }
+.episode-hero-panel button.episode-play:active { background: #ccd3ec; }
+.episode-hero-panel button.episode-play:disabled { opacity: 0.55; }
+
+.episode-hero-panel button.episode-heart,
+.episode-hero-panel menubutton > button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  background: rgba(37, 36, 44, 0.8);
+  color: white;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.episode-hero-panel button.episode-heart:hover,
+.episode-hero-panel menubutton > button:hover { background: #46454d; }
+.episode-hero-panel button.episode-heart:checked { background: #e9ecff; color: #333951; }
+
+.episode-hero-panel button.episode-heart image { -gtk-icon-size: 18px; }
+.episode-hero-panel menubutton > button image { -gtk-icon-size: 23px; }

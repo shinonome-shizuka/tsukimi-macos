@@ -58,15 +58,20 @@ impl StarToggle {
         self.add_css_class("circular");
     }
 
+    pub fn use_heart_icon(&self) {
+        self.add_css_class("episode-heart");
+        self.update();
+    }
+
     fn update(&self) {
         match self.is_active() {
             true => {
-                self.set_icon_name("starred-symbolic");
+                self.set_icon_name(if self.has_css_class("episode-heart") { "heart-filled-symbolic" } else { "starred-symbolic" });
                 self.set_tooltip_text(Some(&gettext("Remove from favorites")));
                 self.add_css_class("starred");
             }
             false => {
-                self.set_icon_name("non-starred-symbolic");
+                self.set_icon_name(if self.has_css_class("episode-heart") { "heart-outline-symbolic" } else { "non-starred-symbolic" });
                 self.set_tooltip_text(Some(&gettext("Add to favorites")));
                 self.remove_css_class("starred");
             }

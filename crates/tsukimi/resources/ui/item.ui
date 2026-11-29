@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<interface>
+<interface domain="tsukimi">
   <template parent="AdwNavigationPage" class="ItemPage">
     <property name="title">Item Page</property>
     <child>
@@ -38,260 +38,279 @@
                           </object>
                         </child>
                         <child type="overlay">
-                          <object class="AdwBreakpointBin">
-                            <property name="width-request">150</property>
-                            <property name="height-request">150</property>
-                            <property name="valign">end</property>
-                            <child>
-                              <object class="AdwBreakpoint">
-                                <condition>max-width: 845px</condition>
-                                <setter object="dropdown_box" property="visible">False</setter>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkBox">
-                                <property name="orientation">vertical</property>
-                                <property name="valign">end</property>
-                                <property name="hexpand">true</property>
-                                <child>
-                                  <object class="GtkBox">
-                                    <property name="orientation">horizontal</property>
-                                    <property name="valign">end</property>
-                                    <property name="vexpand">true</property>
-                                    <property name="hexpand">true</property>
-                                    <child>
-                                      <object class="GtkBox">
-                                        <property name="orientation">vertical</property>
-                                        <property name="hexpand">true</property>
-                                        <property name="valign">end</property>
-                                        <property name="halign">start</property>
-                                        <property name="spacing">6</property>
-                                        <property name="margin-start">50</property>
-                                        <property name="margin-bottom">20</property>
-                                        <property name="margin-top">20</property>
-                                        <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">horizontal</property>
-                                            <property name="spacing">6</property>
-                                            <child>
-                                              <object class="GtkLabel" id="line1">
-                                                <property name="halign">start</property>
-                                                <property name="wrap">true</property>
-                                                <attributes>
-                                                  <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
-                                                  <attribute name="scale" value="1.4"/>
-                                                </attributes>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="AdwSpinner" id="spinner">
-                                                <property name="visible">false</property>
-                                              </object>
-                                            </child>
-                                          </object>
-                                        </child>
-                                        <child>
-                                          <object class="GtkLabel" id="tagline">
-                                            <property name="halign">start</property>
-                                            <property name="visible">False</property>
-                                            <property name="ellipsize">end</property>
-                                            <attributes>
-                                              <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
-                                              <attribute name="scale" value="1.2"/>
-                                            </attributes>
-                                          </object>
-                                        </child>
-                                        <child>
-                                          <object class="GtkLabel" id="episode_line">
-                                            <property name="halign">start</property>
-                                            <property name="visible">False</property>
-                                            <property name="label" translatable="yes">Loading...</property>
-                                            <property name="ellipsize">end</property>
-                                            <attributes>
-                                              <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
-                                              <attribute name="scale" value="1.2"/>
-                                            </attributes>
-                                          </object>
-                                        </child>
-                                        <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">horizontal</property>
-                                            <property name="halign">start</property>
-                                            <property name="opacity">0.7</property>
-                                            <child>
-                                              <object class="GtkImage" id="star">
-                                                <property name="icon-name">starred-symbolic</property>
-                                                <property name="margin-end">5</property>
-                                                <property name="visible">False</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkLabel" id="crating">
-                                                <property name="label" translatable="yes"/>
-                                                <property name="visible">False</property>
-                                                <property name="margin-end">15</property>
-                                                <attributes>
-                                                  <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
-                                                  <attribute name="scale" value="1.1"/>
-                                                </attributes>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkLabel" id="orating">
-                                                <property name="label" translatable="yes"/>
-                                                <property name="visible">False</property>
-                                                <property name="margin-end">15</property>
-                                                <attributes>
-                                                  <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
-                                                  <attribute name="scale" value="1.1"/>
-                                                </attributes>
-                                                <style>
-                                                  <class name="frame"/>
-                                                </style>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkLabel" id="line2">
-                                                <property name="halign">start</property>
-                                                <property name="label" translatable="yes">Loading...</property>
-                                                <property name="ellipsize">end</property>
-                                                <attributes>
-                                                  <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
-                                                  <attribute name="scale" value="1.1"/>
-                                                </attributes>
-                                              </object>
-                                            </child>
-                                            <style>
-                                              <class name="title-5"/>
-                                            </style>
-                                          </object>
-                                        </child>
-                                        <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">horizontal</property>
-                                            <property name="halign">start</property>
-                                            <property name="spacing">10</property>
-                                            <child>
-                                              <object class="GtkButton" id="playbutton">
-                                                <property name="halign">start</property>
-                                                <property name="width-request">280</property>
-                                                <property name="height-request">55</property>
-                                                <property name="sensitive">false</property>
-                                                <signal name="clicked" handler="play_cb" swapped="yes"/>
-                                                <child>
-                                                  <object class="GtkEventControllerMotion">
-                                                    <signal name="enter" handler="on_playbutton_motion_enter" swapped="yes"/>
-                                                    <signal name="leave" handler="on_playbutton_motion_leave" swapped="yes"/>
-                                                  </object>
-                                                </child>
-                                                <property name="child">
-                                                  <object class="GtkStack" id="playbutton_stack">
-                                                    <property name="transition-type">crossfade</property>
-                                                    <child>
-                                                      <object class="AdwButtonContent" id="buttoncontent">
-                                                        <property name="icon-name">media-playback-start-symbolic</property>
-                                                        <property name="label" translatable="yes">Play</property>
-                                                        <property name="use-underline">True</property>
-                                                      </object>
-                                                    </child>
-                                                    <child>
-                                                      <object class="GtkLabel" id="finishes_at"/>
-                                                    </child>
-                                                  </object>
-                                                </property>
-                                                <style>
-                                                  <class name="suggested-action"/>
-                                                  <class name="pill"/>
-                                                </style>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="ItemActionsBox" id="actionbox">
-                                                <property name="is-playable">True</property>
-                                                <property name="margin-top">0</property>
-                                              </object>
-                                            </child>
-                                          </object>
-                                        </child>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkBox" id="dropdown_box">
-                                        <property name="orientation">vertical</property>
-                                        <property name="valign">end</property>
-                                        <property name="spacing">6</property>
-                                        <property name="margin-end">50</property>
-                                        <property name="margin-bottom">20</property>
-                                        <property name="margin-top">20</property>
-                                        <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">horizontal</property>
-                                            <property name="halign">end</property>
-                                            <property name="spacing">6</property>
-                                            <child>
-                                              <object class="GtkLabel">
-                                                <property name="label" translatable="yes">Video: </property>
-                                                <attributes>
-                                                  <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
-                                                </attributes>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkDropDown" id="namedropdown">
-                                                <property name="width-request">300</property>
-                                              </object>
-                                            </child>
-                                          </object>
-                                        </child>
-                                        <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">horizontal</property>
-                                            <property name="halign">end</property>
-                                            <property name="spacing">6</property>
-                                            <child>
-                                              <object class="GtkLabel">
-                                                <property name="label" translatable="yes">Subtitle: </property>
-                                                <attributes>
-                                                  <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
-                                                </attributes>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkDropDown" id="subdropdown">
-                                                <property name="width-request">300</property>
-                                              </object>
-                                            </child>
-                                          </object>
-                                        </child>
-                                      </object>
-                                    </child>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="AdwCarouselIndicatorDots" id="indicator">
-                                    <property name="margin-bottom">10</property>
-                                    <property name="halign">center</property>
-                                    <property name="valign">end</property>
-                                  </object>
-                                </child>
-                              </object>
-                            </child>
+                          <object class="GtkDrawingArea" id="hero_bounds">
+                            <property name="can-target">false</property>
+                            <property name="accessible-role">presentation</property>
                           </object>
                         </child>
                         <child type="overlay">
-                          <object class="AdwClamp">
-                            <property name="maximum-size">400</property>
-                            <property name="tightening-threshold">400</property>
-                            <property name="margin-start">30</property>
-                            <property name="margin-top">15</property>
-                            <property name="halign">start</property>
-                            <property name="valign">start</property>
+                          <object class="GtkBox">
+                            <property name="orientation">vertical</property>
+                            <layout>
+                              <property name="measure">true</property>
+                            </layout>
                             <child>
-                              <object class="AdwBin" id="logo_bin">
-                                <property name="height-request">150</property>
-                                <style>
-                                  <class name="logo"/>
-                                </style>
+                              <object class="AdwBin">
+                                <style><class name="episode-hero-panel"/></style>
+                                <property name="vexpand">true</property>
+                                <property name="valign">end</property>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="orientation">vertical</property>
+                                    <property name="valign">end</property>
+                                    <property name="hexpand">true</property>
+                                    <child>
+                                      <object class="AdwWrapBox">
+                                        <property name="margin-start">20</property>
+                                        <property name="margin-end">64</property>
+                                        <property name="margin-top">14</property>
+                                        <property name="margin-bottom">8</property>
+                                        <property name="child-spacing">32</property>
+                                        <property name="line-spacing">12</property>
+                                        <child>
+                                          <object class="GtkBox">
+                                            <property name="orientation">vertical</property>
+                                            <property name="hexpand">true</property>
+                                            <property name="valign">end</property>
+                                            <property name="halign">start</property>
+                                            <property name="spacing">0</property>
+                                            <child>
+                                              <object class="GtkBox">
+                                                <property name="orientation">horizontal</property>
+                                                <property name="spacing">6</property>
+                                                <child>
+                                                  <object class="AdwBin" id="logo_bin">
+                                                    <property name="visible">false</property>
+                                                    <property name="halign">start</property>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkLabel" id="line1">
+                                                    <property name="halign">start</property>
+                                                    <property name="wrap">true</property>
+                                                    <attributes>
+                                                      <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
+                                                      <attribute name="scale" value="1.7"/>
+                                                    </attributes>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="AdwSpinner" id="spinner">
+                                                    <property name="visible">false</property>
+                                                  </object>
+                                                </child>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel" id="tagline">
+                                                <property name="halign">start</property>
+                                                <property name="visible">False</property>
+                                                <property name="ellipsize">end</property>
+                                                <attributes>
+                                                  <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
+                                                  <attribute name="scale" value="1.2"/>
+                                                </attributes>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel" id="episode_number">
+                                                <property name="margin-top">6</property>
+                                                <property name="halign">start</property>
+                                                <property name="visible">false</property>
+                                                <style><class name="episode-kicker"/></style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel" id="episode_line">
+                                                <property name="margin-top">1</property>
+                                                <property name="halign">start</property>
+                                                <property name="visible">false</property>
+                                                <property name="label" translatable="yes">Loading...</property>
+                                                <property name="ellipsize">end</property>
+                                                <property name="max-width-chars">28</property>
+                                                <style><class name="episode-name"/></style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkBox">
+                                                <property name="orientation">horizontal</property>
+                                                <property name="halign">start</property>
+                                                <property name="margin-top">6</property>
+                                                <property name="opacity">1</property>
+                                                <child>
+                                                  <object class="GtkImage" id="star">
+                                                    <property name="pixel-size">12</property>
+                                                    <style><class name="episode-score"/></style>
+                                                    <property name="icon-name">starred-symbolic</property>
+                                                    <property name="margin-end">3</property>
+                                                    <property name="visible">False</property>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkLabel" id="crating">
+                                                    <style><class name="episode-score"/></style>
+                                                    <property name="label" translatable="yes"/>
+                                                    <property name="visible">False</property>
+                                                    <property name="margin-end">12</property>
+                                                    <attributes>
+                                                      <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
+                                                      <attribute name="scale" value="1.0"/>
+                                                    </attributes>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkLabel" id="orating">
+                                                    <property name="label" translatable="yes"/>
+                                                    <property name="visible">False</property>
+                                                    <property name="margin-end">15</property>
+                                                    <attributes>
+                                                      <attribute name="weight" value="PANGO_WEIGHT_BOLD"/>
+                                                      <attribute name="scale" value="1.1"/>
+                                                    </attributes>
+                                                    <style>
+                                                      <class name="frame"/>
+                                                    </style>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkLabel" id="line2"><style><class name="episode-metadata"/></style>
+                                                    <property name="halign">start</property>
+                                                    <property name="label" translatable="yes">Loading...</property>
+                                                    <property name="ellipsize">end</property>
+                                                    <property name="max-width-chars">42</property>
+                                                    <attributes>
+                                                      <attribute name="weight" value="PANGO_WEIGHT_NORMAL"/>
+                                                      <attribute name="scale" value="1.0"/>
+                                                    </attributes>
+                                                  </object>
+                                                </child>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkBox">
+                                                <property name="orientation">horizontal</property>
+                                                <property name="halign">start</property>
+                                                <property name="spacing">8</property>
+                                                <property name="margin-top">12</property>
+                                                <child>
+                                                  <object class="GtkButton" id="playbutton">
+                                                    <property name="halign">start</property>
+                                                    <property name="width-request">90</property>
+                                                    <property name="height-request">44</property>
+                                                    <property name="sensitive">false</property>
+                                                    <signal name="clicked" handler="play_cb" swapped="yes"/>
+                                                    <child>
+                                                      <object class="GtkEventControllerMotion">
+                                                        <signal name="enter" handler="on_playbutton_motion_enter" swapped="yes"/>
+                                                        <signal name="leave" handler="on_playbutton_motion_leave" swapped="yes"/>
+                                                      </object>
+                                                    </child>
+                                                    <property name="child">
+                                                      <object class="GtkStack" id="playbutton_stack">
+                                                        <property name="hhomogeneous">false</property>
+                                                        <property name="transition-type">crossfade</property>
+                                                        <child>
+                                                          <object class="AdwButtonContent" id="buttoncontent">
+                                                            <property name="icon-name">episode-play-filled-symbolic</property>
+                                                            <property name="label" translatable="yes">Play</property>
+                                                            <property name="use-underline">True</property>
+                                                          </object>
+                                                        </child>
+                                                        <child>
+                                                          <object class="GtkLabel" id="finishes_at"/>
+                                                        </child>
+                                                      </object>
+                                                    </property>
+                                                    <style>
+                                                      <class name="suggested-action"/>
+                                                      <class name="episode-play"/>
+                                                    </style>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="ItemActionsBox" id="actionbox">
+                                                    <property name="episode-controls">true</property>
+                                                    <property name="is-playable">True</property>
+                                                    <property name="margin-top">0</property>
+                                                  </object>
+                                                </child>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkGrid" id="dropdown_box">
+                                            <property name="halign">end</property>
+                                            <property name="valign">end</property>
+                                            <property name="column-spacing">8</property>
+                                            <property name="row-spacing">6</property>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="label" translatable="yes">Video</property>
+                                                <property name="mnemonic-widget">namedropdown</property>
+                                                <attributes>
+                                                  <attribute name="weight" value="PANGO_WEIGHT_BOLD" />
+                                                </attributes>
+                                                <property name="xalign">0</property>
+                                                <property name="valign">center</property>
+                                                <layout>
+                                                  <property name="column">0</property>
+                                                  <property name="row">0</property>
+                                                </layout>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="FixedBin">
+                                                <property name="fixed-width">220</property>
+                                                <property name="child">
+                                                  <object class="GtkDropDown" id="namedropdown" />
+                                                </property>
+                                                <layout>
+                                                  <property name="column">1</property>
+                                                  <property name="row">0</property>
+                                                </layout>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="label" translatable="yes">Subtitle</property>
+                                                <property name="mnemonic-widget">subdropdown</property>
+                                                <attributes>
+                                                  <attribute name="weight" value="PANGO_WEIGHT_BOLD" />
+                                                </attributes>
+                                                <property name="xalign">0</property>
+                                                <property name="valign">center</property>
+                                                <layout>
+                                                  <property name="column">0</property>
+                                                  <property name="row">1</property>
+                                                </layout>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="FixedBin">
+                                                <property name="fixed-width">220</property>
+                                                <property name="child">
+                                                  <object class="GtkDropDown" id="subdropdown" />
+                                                </property>
+                                                <layout>
+                                                  <property name="column">1</property>
+                                                  <property name="row">1</property>
+                                                </layout>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="AdwCarouselIndicatorDots" id="indicator">
+                                        <property name="margin-bottom">10</property>
+                                        <property name="halign">center</property>
+                                        <property name="valign">end</property>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
                               </object>
                             </child>
                           </object>
@@ -320,6 +339,16 @@
                           </object>
                         </child>
                         <child>
+                          <object class="GtkToggleButton" id="episode_sort">
+                            <property name="active">true</property>
+                            <property name="icon-name">view-sort-descending-symbolic</property>
+                            <property name="tooltip-text" translatable="yes">Newest release first</property>
+                            <accessibility>
+                              <property name="label" translatable="yes">Newest release first</property>
+                            </accessibility>
+                          </object>
+                        </child>
+                        <child>
                           <object class="GtkButton">
                             <property name="icon-name">view-more-horizontal-symbolic</property>
                             <property name="halign">start</property>
@@ -339,6 +368,8 @@
                     </child>
                     <child>
                       <object class="AdwBin" id="episode_list_bin">
+                        <style><class name="episode-strip"/></style>
+                        <property name="overflow">hidden</property>
                         <property name="vexpand-set">True</property>
                         <property name="height-request">240</property>
                         <property name="visible">False</property>

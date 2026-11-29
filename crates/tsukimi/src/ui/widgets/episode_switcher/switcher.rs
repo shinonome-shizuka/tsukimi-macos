@@ -97,6 +97,25 @@ impl EpisodeSwitcher {
         }
     }
 
+    pub fn mark_selected(&self, start: usize) {
+        let mut child = self.imp().container.first_child();
+        while let Some(widget) = child {
+            child = widget.next_sibling();
+            if let Some(button) = widget.downcast_ref::<EpisodeButton>() {
+                let selected = button.start_index() as usize == start;
+                if selected {
+                    button.remove_css_class("flat");
+                    button.add_css_class("suggested-action");
+                } else {
+                    button.remove_css_class("suggested-action");
+                    button.add_css_class("flat");
+                }
+                let state = if selected { gtk::AccessibleTristate::True } else { gtk::AccessibleTristate::False };
+                button.update_state(&[gtk::accessible::State::Pressed(state)]);
+            }
+        }
+    }
+
     fn add_button(&self, widget: &EpisodeButton) {
         self.imp().container.append(widget);
     }

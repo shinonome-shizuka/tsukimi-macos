@@ -17,8 +17,6 @@ pub mod imp {
         prelude::*,
     };
 
-    use super::CUBIC_POINTS;
-
     // Object holding the state
     #[derive(CompositeTemplate, Default)]
     #[template(resource = "/moe/tsuna/tsukimi/ui/item_carousel.ui")]
@@ -67,80 +65,47 @@ pub mod imp {
 
     impl WidgetImpl for ItemCarousel {
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
-            // blur the lower 1/3 of the widget, and apply a linear gradient
             let obj = self.obj();
-
             let width = obj.width() as f32;
             let height = obj.height() as f32;
-
             if width <= 0.0 || height <= 0.0 || !self.backrevealer.reveals_child() {
                 self.parent_snapshot(snapshot);
                 return;
             }
 
-            let start_point = graphene::Point::new(0.0, 0.0);
-            let end_point = graphene::Point::new(0.0, height);
-            let rect = graphene::Rect::new(0.0, 0.0, width, height);
+            let artwork = gtk::Snapshot::new();
+            self.parent_snapshot(&artwork);
+            let Some(node) = artwork.to_node() else { return };
+            snapshot.append_node(&node);
 
-            let upper_height = (height - 300.0).max(0.0);
-
-            let heights = [300.0, 290.0, 280.0, 270.0, 260.0, 250.0, 240.0, 230.0];
-            let stops: Vec<gtk::gsk::ColorStop> = heights
-                .iter()
-                .enumerate()
-                .map(|(i, &h)| {
-                    let height_ratio = (height - h).max(0.0) / height;
-                    gtk::gsk::ColorStop::new(
-                        f32::min(1.0, height_ratio),
-                        gdk::RGBA::new(
-                            CUBIC_POINTS[i] as f32,
-                            CUBIC_POINTS[i] as f32,
-                            CUBIC_POINTS[i] as f32,
-                            1.0,
-                        ),
-                    )
-                })
-                .collect();
-
-            snapshot.save();
-            snapshot.push_clip(&graphene::Rect::new(0.0, 0.0, width, upper_height));
-            self.parent_snapshot(snapshot);
-            snapshot.pop();
-            snapshot.restore();
-
-            snapshot.save();
-            snapshot.push_clip(&graphene::Rect::new(0.0, upper_height, width, 300.0));
-            snapshot.push_blur(35.0);
-            self.parent_snapshot(snapshot);
-            snapshot.pop();
-
-            let mask = if self.is_dark.get() {
-                gdk::RGBA::new(0.0, 0.0, 0.0, 0.4)
-            } else {
-                gdk::RGBA::new(1.0, 1.0, 1.0, 0.2)
-            };
-
-            let mut clear = mask;
-            clear.set_alpha(0.0);
+            // Fade into a blurred copy only across the lower control area.
+            let top = (height * 0.68 - 32.0).max(0.0);
+            let band = graphene::Rect::new(0.0, top, width, height - top);
+            let start = graphene::Point::new(0.0, top);
+            let end = graphene::Point::new(0.0, height);
+            snapshot.push_clip(&band);
+            snapshot.push_mask(gtk::gsk::MaskMode::Alpha);
             snapshot.append_linear_gradient(
-                &rect,
-                &graphene::Point::new(0.0, upper_height),
-                &end_point,
+                &band, &start, &end,
                 &[
-                    gtk::gsk::ColorStop::new(0.0, clear),
-                    gtk::gsk::ColorStop::new(1.0, mask),
+                    gtk::gsk::ColorStop::new(0.0, gdk::RGBA::TRANSPARENT),
+                    gtk::gsk::ColorStop::new(0.65, gdk::RGBA::WHITE),
+                    gtk::gsk::ColorStop::new(1.0, gdk::RGBA::WHITE),
                 ],
             );
-
             snapshot.pop();
-            snapshot.restore();
-
-            snapshot.push_mask(gtk::gsk::MaskMode::Luminance);
-            snapshot.append_linear_gradient(&rect, &start_point, &end_point, &stops);
+            snapshot.push_blur(12.0);
+            snapshot.append_node(&node);
             snapshot.pop();
-
-            self.parent_snapshot(snapshot);
-
+            snapshot.pop();
+            let tone = if self.is_dark.get() { 0.0 } else { 1.0 };
+            let stop = |offset, alpha| gtk::gsk::ColorStop::new(
+                offset, gdk::RGBA::new(tone, tone, tone, alpha),
+            );
+            snapshot.append_linear_gradient(
+                &band, &start, &end,
+                &[stop(0.0, 0.0), stop(0.45, 0.52), stop(1.0, 0.82)],
+            );
             snapshot.pop();
         }
     }
@@ -166,35 +131,5 @@ impl Default for ItemCarousel {
 impl ItemCarousel {
     pub fn new() -> Self {
         Object::new()
-    }
-}
-
-pub const CUBIC_POINTS: [f64; 8] = [
-    1.0,
-    0.629737609329446,
-    0.3644314868804665,
-    0.1865889212827988,
-    0.07871720116618075,
-    0.02332361516034985,
-    0.0029154518950437313,
-    0.0,
-];
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn generate_cubic_points() -> [f64; 8] {
-        let mut points = [0.0; 8];
-        points.iter_mut().enumerate().for_each(|(i, point)| {
-            *point = ((8 - i - 1) as f64 / 7.0).powi(3);
-        });
-        points
-    }
-
-    #[test]
-    fn test_generate_cubic_points() {
-        let points = generate_cubic_points();
-        assert_eq!(points, CUBIC_POINTS);
     }
 }

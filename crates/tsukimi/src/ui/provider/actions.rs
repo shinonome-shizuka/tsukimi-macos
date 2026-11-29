@@ -45,6 +45,7 @@ macro_rules! impl_has_likeaction {
                             spawn(
                                 glib::clone!(#[weak] obj, #[strong] id, async move {
 
+                                    let window = obj.root().and_downcast::<crate::Window>();
                                     let result = if active {
                                         spawn_tokio(async move {JELLYFIN_CLIENT.like(&id).await} ).await
                                     } else {
@@ -53,6 +54,7 @@ macro_rules! impl_has_likeaction {
 
                                     match result {
                                         Ok(_) => {
+                                            if let Some(window) = window { window.refresh_visible_favourites(); }
                                             obj.toast(gettext("Success"));
                                         }
                                         Err(e) => {

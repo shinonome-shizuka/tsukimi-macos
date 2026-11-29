@@ -2506,3 +2506,18 @@ msgstr "无法保存代理设置。"
 
 msgid "Connection settings saved."
 msgstr "连接设置已保存。"
+
+msgid "Sort episodes"
+msgstr "剧集排序"
+
+msgid "Newest release first"
+msgstr "最新发布优先"
+
+msgid "Episode number"
+msgstr "按集数"
+
+msgid "Season {season} · Episode {episode}"
+msgstr "第 {season} 季 · 第 {episode} 集"
+
+msgid "No subtitles"
+msgstr "无字幕"

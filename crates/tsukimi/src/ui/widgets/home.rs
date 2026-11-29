@@ -63,7 +63,7 @@ fn latest_card_shape(item_type: &str, collection_type: Option<&str>) -> CardShap
     match collection_type {
         Some(MOVIES | BOOKS | TV_SHOWS) => CardShape::Portrait,
         Some(MUSIC | HOME_VIDEOS) => CardShape::Square,
-        _ => CardShape::Backdrop,
+        _ => CardShape::Auto,
     }
 }
 
@@ -308,8 +308,8 @@ impl HomePage {
 
                 page.set_list_type(ListType::NextUp);
                 page.set_card_options(CardOptions {
-                    shape: CardShape::Backdrop,
-                    prefer_thumb: true,
+                    shape: CardShape::Portrait,
+                    prefer_parent_poster: true,
                     ..Default::default()
                 });
 

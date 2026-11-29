@@ -40,6 +40,10 @@ mod imp {
     pub struct ItemActionsBox {
         #[template_child]
         pub favourite_button: TemplateChild<StarToggle>,
+        #[template_child]
+        pub menu_button: TemplateChild<gtk::MenuButton>,
+        #[property(get, set, construct_only)]
+        pub episode_controls: Cell<bool>,
         #[property(get, set, nullable)]
         pub id: RefCell<Option<String>>,
         #[property(get, set, nullable)]
@@ -72,6 +76,11 @@ mod imp {
     impl ObjectImpl for ItemActionsBox {
         fn constructed(&self) {
             self.parent_constructed();
+            if self.obj().episode_controls() {
+                self.obj().set_spacing(8);
+                self.favourite_button.use_heart_icon();
+                self.menu_button.set_icon_name("view-more-horizontal-symbolic");
+            }
             self.obj().bind_edit();
         }
     }
@@ -110,6 +119,7 @@ impl ItemActionsBox {
         let id = self.target_id();
 
         if let Some(id) = id {
+            let window = self.root().and_downcast::<crate::Window>();
             let result = if btn.is_active() {
                 spawn_tokio(async move { JELLYFIN_CLIENT.like(&id).await }).await
             } else {
@@ -118,6 +128,7 @@ impl ItemActionsBox {
 
             match result {
                 Ok(_) => {
+                    if let Some(window) = window { window.refresh_visible_favourites(); }
                     self.toast(gettext("Success"));
                 }
                 Err(e) => {
