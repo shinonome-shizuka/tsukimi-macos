@@ -1,5 +1,7 @@
 # Tsukimi for macOS
 
+[![LINUX DO](https://img.shields.io/badge/LINUX-DO-F3B341?style=flat)](https://linux.do/)
+
 这是 [tsukinaha/tsukimi](https://github.com/tsukinaha/tsukimi) 的非官方 macOS 版本，由 Codex 移植，可在 Mac 上连接 Emby 服务器并播放媒体。Tsukimi 客户端和 Mutsumi 播放器来自上游，本分支的改动列在下方。
 
 ## 下载与安装
