@@ -75,7 +75,9 @@ pub mod imp {
 
             let artwork = gtk::Snapshot::new();
             self.parent_snapshot(&artwork);
-            let Some(node) = artwork.to_node() else { return };
+            let Some(node) = artwork.to_node() else {
+                return;
+            };
             snapshot.append_node(&node);
 
             // Fade into a blurred copy only across the lower control area.
@@ -86,7 +88,9 @@ pub mod imp {
             snapshot.push_clip(&band);
             snapshot.push_mask(gtk::gsk::MaskMode::Alpha);
             snapshot.append_linear_gradient(
-                &band, &start, &end,
+                &band,
+                &start,
+                &end,
                 &[
                     gtk::gsk::ColorStop::new(0.0, gdk::RGBA::TRANSPARENT),
                     gtk::gsk::ColorStop::new(0.65, gdk::RGBA::WHITE),
@@ -99,11 +103,13 @@ pub mod imp {
             snapshot.pop();
             snapshot.pop();
             let tone = if self.is_dark.get() { 0.0 } else { 1.0 };
-            let stop = |offset, alpha| gtk::gsk::ColorStop::new(
-                offset, gdk::RGBA::new(tone, tone, tone, alpha),
-            );
+            let stop = |offset, alpha| {
+                gtk::gsk::ColorStop::new(offset, gdk::RGBA::new(tone, tone, tone, alpha))
+            };
             snapshot.append_linear_gradient(
-                &band, &start, &end,
+                &band,
+                &start,
+                &end,
                 &[stop(0.0, 0.0), stop(0.45, 0.52), stop(1.0, 0.82)],
             );
             snapshot.pop();

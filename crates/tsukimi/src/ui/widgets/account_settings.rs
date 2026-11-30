@@ -364,30 +364,36 @@ impl AccountSettings {
     pub fn bind_settings(&self) {
         let imp = self.imp();
         imp.proxy_entry.set_text(&SETTINGS.string("proxy"));
-        imp.proxy_entry.connect_apply(glib::clone!(#[weak(rename_to = window)] self, move |row| {
-            let Some(proxy) = crate::client::proxy::normalize_proxy(&row.text()) else {
-                window.toast(gettext("Enter an HTTP proxy such as http://127.0.0.1:7890."));
-                row.add_css_class("error");
-                return;
-            };
-            let effective = if proxy.is_empty() {
-                crate::client::proxy::environment_proxy()
-            } else {
-                Some(proxy.clone())
-            };
-            let Ok(client) = crate::client::ReqClient::with_proxy(effective.as_deref()) else {
-                window.toast(gettext("Could not configure the proxy."));
-                return;
-            };
-            if SETTINGS.set_string("proxy", &proxy).is_err() {
-                window.toast(gettext("Could not save the proxy setting."));
-                return;
+        imp.proxy_entry.connect_apply(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |row| {
+                let Some(proxy) = crate::client::proxy::normalize_proxy(&row.text()) else {
+                    window.toast(gettext(
+                        "Enter an HTTP proxy such as http://127.0.0.1:7890.",
+                    ));
+                    row.add_css_class("error");
+                    return;
+                };
+                let effective = if proxy.is_empty() {
+                    crate::client::proxy::environment_proxy()
+                } else {
+                    Some(proxy.clone())
+                };
+                let Ok(client) = crate::client::ReqClient::with_proxy(effective.as_deref()) else {
+                    window.toast(gettext("Could not configure the proxy."));
+                    return;
+                };
+                if SETTINGS.set_string("proxy", &proxy).is_err() {
+                    window.toast(gettext("Could not save the proxy setting."));
+                    return;
+                }
+                JELLYFIN_CLIENT.replace_http_client(client);
+                row.remove_css_class("error");
+                row.set_text(&proxy);
+                window.toast(gettext("Connection settings saved."));
             }
-            JELLYFIN_CLIENT.replace_http_client(client);
-            row.remove_css_class("error");
-            row.set_text(&proxy);
-            window.toast(gettext("Connection settings saved."));
-        }));
+        ));
         SETTINGS
             .bind("is-blurenabled", &imp.backgroundblurcontrol.get(), "active")
             .build();

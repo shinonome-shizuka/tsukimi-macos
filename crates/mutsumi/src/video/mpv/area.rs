@@ -9,7 +9,10 @@ use crate::video::mpv::contexted::ContextedMPV;
 #[cfg(target_os = "linux")]
 use crate::{
     PlayParams,
-    video::backend::{TrackKind, TrackSelection},
+    video::backend::{
+        TrackKind,
+        TrackSelection,
+    },
 };
 
 use super::{

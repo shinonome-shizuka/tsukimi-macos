@@ -57,5 +57,5 @@ pub fn normalize_proxy(value: &str) -> Option<String> {
         && url.path() == "/"
         && url.query().is_none()
         && url.fragment().is_none())
-        .then(|| url.to_string())
+    .then(|| url.to_string())
 }

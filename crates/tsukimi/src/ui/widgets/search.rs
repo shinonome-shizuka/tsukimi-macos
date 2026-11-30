@@ -1,25 +1,52 @@
 use glib::Object;
-use gtk::{gio, glib, prelude::*, subclass::prelude::*, template_callbacks};
+use gtk::{
+    gio,
+    glib,
+    prelude::*,
+    subclass::prelude::*,
+    template_callbacks,
+};
 
 use adw::prelude::*;
 
 use crate::{
-    client::{error::UserFacingError, jellyfin_client::JELLYFIN_CLIENT, structs::*},
+    client::{
+        error::UserFacingError,
+        jellyfin_client::JELLYFIN_CLIENT,
+        structs::*,
+    },
     ui::provider::tu_item::TuItem,
-    utils::{spawn, spawn_tokio},
+    utils::{
+        spawn,
+        spawn_tokio,
+    },
 };
 
-use super::{filter_panel::FilterPanelDialog, utils::GlobalToast};
+use super::{
+    filter_panel::FilterPanelDialog,
+    utils::GlobalToast,
+};
 
 mod imp {
 
-    use std::cell::{Cell, OnceCell, RefCell};
+    use std::cell::{
+        Cell,
+        OnceCell,
+        RefCell,
+    };
 
     use glib::subclass::InitializingObject;
-    use gtk::{CompositeTemplate, glib, subclass::prelude::*};
+    use gtk::{
+        CompositeTemplate,
+        glib,
+        subclass::prelude::*,
+    };
 
     use crate::{
-        ui::widgets::{filter_panel::FilterPanelDialog, search_posters::PosterLayout},
+        ui::widgets::{
+            filter_panel::FilterPanelDialog,
+            search_posters::PosterLayout,
+        },
         utils::spawn,
     };
 

@@ -1,7 +1,15 @@
 use std::io::Cursor;
 
-use anyhow::{Context, Result};
-use gtk::{gdk, gio, glib, prelude::*};
+use anyhow::{
+    Context,
+    Result,
+};
+use gtk::{
+    gdk,
+    gio,
+    glib,
+    prelude::*,
+};
 
 pub async fn paintable_from_file(
     file: gio::File, cancellable: Option<gio::Cancellable>,
@@ -21,7 +29,9 @@ pub async fn paintable_from_file(
         const LIMIT: usize = 128 * 1024 * 1024;
         let mut decoder = image_webp::WebPDecoder::new(Cursor::new(bytes.as_ref()))?;
         decoder.set_memory_limit(LIMIT);
-        let size = decoder.output_buffer_size().filter(|n| *n <= LIMIT)
+        let size = decoder
+            .output_buffer_size()
+            .filter(|n| *n <= LIMIT)
             .context("WebP image is too large")?;
         let (width, height) = decoder.dimensions();
         let mut pixels = vec![0; size];
@@ -40,7 +50,11 @@ pub async fn paintable_from_file(
         (gdk::MemoryFormat::R8g8b8, 3)
     };
     Ok(gdk::MemoryTexture::new(
-        width as i32, height as i32, format, &glib::Bytes::from_owned(pixels),
+        width as i32,
+        height as i32,
+        format,
+        &glib::Bytes::from_owned(pixels),
         width as usize * channels,
-    ).upcast())
+    )
+    .upcast())
 }

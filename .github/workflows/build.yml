@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "main"
+      - "macos"
     tags:
       - "*"
     paths-ignore:
@@ -16,6 +17,7 @@ on:
   pull_request:
     branches:
       - "main"
+      - "macos"
     paths-ignore:
       - "docs/**"
       - "**/.gitignore"
@@ -39,7 +41,7 @@ jobs:
 
   artifacts:
     name: Artifacts
-    if: ${{ github.event_name != 'pull_request' }}
+    if: ${{ github.event_name != 'pull_request' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main') }}
     uses: ./.github/workflows/artifacts.yml
-    needs: [linux]
+    needs: [lint, linux]
     secrets: inherit

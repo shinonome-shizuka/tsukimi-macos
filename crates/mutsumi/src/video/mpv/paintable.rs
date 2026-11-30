@@ -9,18 +9,16 @@ use gtk::{
 
 use crate::{
     PlayParams,
-    video::{
-        backend::{
-            TrackKind,
-            TrackSelection,
-        },
+    video::backend::{
+        TrackKind,
+        TrackSelection,
     },
 };
 
 #[cfg(target_os = "linux")]
-use gtk::gdk;
-#[cfg(target_os = "linux")]
 use super::ContextedMPV;
+#[cfg(target_os = "linux")]
+use gtk::gdk;
 
 #[cfg(target_os = "linux")]
 mod imp {
@@ -228,9 +226,9 @@ mod imp {
     }
 
     #[cfg(target_os = "macos")]
-pub type MutsumiVideoSink = super::MPVGLArea;
+    pub type MutsumiVideoSink = super::MPVGLArea;
 
-impl MutsumiVideoSink {
+    impl MutsumiVideoSink {
         fn setup_mpv(&self) {
             let display = gdk::Display::default().expect("Could not connect to display");
             let formats = display.dmabuf_formats();

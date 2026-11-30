@@ -24,11 +24,14 @@ jobs:
           cache: false
           rustflags: ""
 
-      - name: Install nightly toolchain
-        run: rustup toolchain install nightly --component rustfmt
+      - name: Install pinned rustfmt
+        run: rustup toolchain install nightly-2026-04-01 --profile minimal --component rustfmt
 
-      - name: Lint
-        run: |
-          cargo +nightly fmt --all -- --check
-          cargo check --workspace --lib --bins --tests --locked
-          cargo clippy --workspace --lib --bins --tests --locked --no-deps
+      - name: Check formatting
+        run: cargo +nightly-2026-04-01 fmt --all -- --check
+
+      - name: Check workspace
+        run: cargo check --workspace --lib --bins --tests --locked
+
+      - name: Run Clippy
+        run: cargo clippy --workspace --lib --bins --tests --locked --no-deps

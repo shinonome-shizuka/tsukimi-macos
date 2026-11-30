@@ -1,11 +1,21 @@
-use gtk::{glib, prelude::*, subclass::prelude::*};
+use gtk::{
+    glib,
+    prelude::*,
+    subclass::prelude::*,
+};
 
 use super::{
-    tu_item::{CardOptions, CardShape},
+    tu_item::{
+        CardOptions,
+        CardShape,
+    },
     tu_list_item::TuListItem,
     utils::TU_ITEM_POST_SIZE,
 };
-use crate::{client::structs::SimpleListItem, ui::provider::tu_item::TuItem};
+use crate::{
+    client::structs::SimpleListItem,
+    ui::provider::tu_item::TuItem,
+};
 
 const WIDTH: i32 = TU_ITEM_POST_SIZE.0;
 const GAP: i32 = 14;

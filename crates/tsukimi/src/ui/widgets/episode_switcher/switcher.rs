@@ -110,7 +110,11 @@ impl EpisodeSwitcher {
                     button.remove_css_class("suggested-action");
                     button.add_css_class("flat");
                 }
-                let state = if selected { gtk::AccessibleTristate::True } else { gtk::AccessibleTristate::False };
+                let state = if selected {
+                    gtk::AccessibleTristate::True
+                } else {
+                    gtk::AccessibleTristate::False
+                };
                 button.update_state(&[gtk::accessible::State::Pressed(state)]);
             }
         }

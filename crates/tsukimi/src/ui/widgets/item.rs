@@ -79,12 +79,17 @@ fn episode_group(number: Option<u32>) -> usize {
     number.unwrap_or(1).saturating_sub(1) as usize / size * size
 }
 
-fn episodes_in_group(list: &[SimpleListItem], start: usize, newest_first: bool) -> Vec<&SimpleListItem> {
-    let mut episodes: Vec<_> = list.iter()
+fn episodes_in_group(
+    list: &[SimpleListItem], start: usize, newest_first: bool,
+) -> Vec<&SimpleListItem> {
+    let mut episodes: Vec<_> = list
+        .iter()
         .filter(|episode| episode_group(episode.index_number) == start)
         .collect();
     if newest_first {
-        episodes.sort_by_key(|episode| std::cmp::Reverse((episode.premiere_date, episode.index_number)));
+        episodes.sort_by_key(|episode| {
+            std::cmp::Reverse((episode.premiere_date, episode.index_number))
+        });
     } else {
         episodes.sort_by_key(|episode| episode.index_number);
     }
@@ -509,7 +514,9 @@ impl ItemPage {
                 .await
         })
         .await;
-        if self.imp().intro_request.get() != request { return; }
+        if self.imp().intro_request.get() != request {
+            return;
+        }
         let playback = match playback {
             Ok(playback) => playback,
             Err(e) => {
@@ -554,13 +561,17 @@ impl ItemPage {
                 return;
             }
             (0, Some(season_id)) => {
-                let index = imp.season_list_vec.borrow().iter().position(|s| s.id == season_id);
+                let index = imp
+                    .season_list_vec
+                    .borrow()
+                    .iter()
+                    .position(|s| s.id == season_id);
                 if let Some(index) = index {
                     dropdown.set_selected(index as u32 + 1);
                     return;
                 }
                 season_id
-            },
+            }
             _ => {
                 let season_list = imp.season_list_vec.borrow();
                 let Some(season) = season_list.get(position.saturating_sub(1) as usize) else {
@@ -584,29 +595,50 @@ impl ItemPage {
 
         let mut initialized = false;
         while let Some(event) = events.recv().await {
-            if imp.season_request.get() != request || dropdown.selected() != position { return; }
+            if imp.season_request.get() != request || dropdown.selected() != position {
+                return;
+            }
             match event {
                 CacheEvent::Data { data, .. } => {
                     let items = data.items;
-                    let newest = items.iter().max_by_key(|e| (e.premiere_date, e.index_number));
+                    let newest = items
+                        .iter()
+                        .max_by_key(|e| (e.premiere_date, e.index_number));
                     let current_id = self.current_item().map(|item| item.id());
-                    let target = current_id.as_ref().and_then(|id| items.iter().find(|e| &e.id == id));
-                    let initial = target.or_else(|| imp.episode_sort.is_active().then_some(newest).flatten())
-                        .map(|e| episode_group(e.index_number)).unwrap_or_default();
+                    let target = current_id
+                        .as_ref()
+                        .and_then(|id| items.iter().find(|e| &e.id == id));
+                    let initial = target
+                        .or_else(|| imp.episode_sort.is_active().then_some(newest).flatten())
+                        .map(|e| episode_group(e.index_number))
+                        .unwrap_or_default();
                     let previous = imp.episode_group_start.get();
-                    let start = if initialized && items.iter().any(|e| episode_group(e.index_number) == previous) {
+                    let start = if initialized
+                        && items
+                            .iter()
+                            .any(|e| episode_group(e.index_number) == previous)
+                    {
                         previous
                     } else {
                         initial
                     };
                     initialized = true;
-                    let max = items.iter().filter_map(|e| e.index_number).max().unwrap_or_default() as usize;
-                    imp.episode_switcher.load_from_range(max, glib::clone!(
-                        #[weak(rename_to = page)]
-                        self,
-                        move |button| page.set_episode_list_range(button.start_index() as usize)
-                    ));
-                    imp.episode_switcher.set_visible(max > EpisodeSwitcher::EPISODES_PER_GROUP);
+                    let max = items
+                        .iter()
+                        .filter_map(|e| e.index_number)
+                        .max()
+                        .unwrap_or_default() as usize;
+                    imp.episode_switcher.load_from_range(
+                        max,
+                        glib::clone!(
+                            #[weak(rename_to = page)]
+                            self,
+                            move |button| page
+                                .set_episode_list_range(button.start_index() as usize)
+                        ),
+                    );
+                    imp.episode_switcher
+                        .set_visible(max > EpisodeSwitcher::EPISODES_PER_GROUP);
                     self.set_episode_list(items, start);
                 }
                 CacheEvent::Error(e) => {
@@ -636,15 +668,21 @@ impl ItemPage {
         imp.episode_group_start.set(start_index);
         imp.episode_switcher.mark_selected(start_index);
         let visible = episodes_in_group(&list, start_index, newest_first);
-        let scroll_index = self.current_item().and_then(|current|
-            visible.iter().position(|episode| episode.id == current.id())
-        ).unwrap_or(0);
+        let scroll_index = self
+            .current_item()
+            .and_then(|current| {
+                visible
+                    .iter()
+                    .position(|episode| episode.id == current.id())
+            })
+            .unwrap_or(0);
         if visible.is_empty() {
             store.remove_all();
             imp.episode_stack.set_visible_child_name("fallback");
             return;
         }
-        let items = visible.into_iter()
+        let items = visible
+            .into_iter()
             .map(|item| TuObject::from_simple(item.clone()))
             .collect::<Vec<_>>();
         store.splice(0, store.n_items(), &items);
@@ -655,8 +693,10 @@ impl ItemPage {
         // ListView can restore its old cursor when recycled rows are allocated.
         // Apply the ID-derived position after the new model has been laid out.
         imp.itemlist.add_tick_callback(glib::clone!(
-            #[weak(rename_to = page)] self,
-            #[upgrade_or] glib::ControlFlow::Break,
+            #[weak(rename_to = page)]
+            self,
+            #[upgrade_or]
+            glib::ControlFlow::Break,
             move |view, _| {
                 if page.imp().episode_render.get() == revision {
                     page.imp().selection.set_selected(position);
@@ -883,19 +923,39 @@ impl ItemPage {
                 CacheEvent::Data { data, .. } => {
                     let season_list = data.items;
                     let old = imp.season_list_vec.borrow();
-                    if !old.is_empty() && old.iter().map(|s| (&s.id, &s.name))
-                        .eq(season_list.iter().map(|s| (&s.id, &s.name))) {
+                    if !old.is_empty()
+                        && old
+                            .iter()
+                            .map(|s| (&s.id, &s.name))
+                            .eq(season_list.iter().map(|s| (&s.id, &s.name)))
+                    {
                         continue;
                     }
-                    let old_id = imp.seasonlist.selected().checked_sub(1)
-                        .and_then(|idx| old.get(idx as usize)).map(|s| s.id.clone());
+                    let old_id = imp
+                        .seasonlist
+                        .selected()
+                        .checked_sub(1)
+                        .and_then(|idx| old.get(idx as usize))
+                        .map(|s| s.id.clone());
                     drop(old);
-                    let target_id = old_id.or_else(|| self.current_item().and_then(|item| item.season_id()));
-                    let initial_season = target_id.as_ref()
+                    let target_id =
+                        old_id.or_else(|| self.current_item().and_then(|item| item.season_id()));
+                    let initial_season = target_id
+                        .as_ref()
                         .and_then(|id| season_list.iter().position(|s| &s.id == id))
-                        .or_else(|| target_id.is_none().then(|| season_list.iter().position(|s|
-                            s.index_number.unwrap_or(0) > 0).unwrap_or(0)).filter(|_| !season_list.is_empty()))
-                        .map(|idx| idx as u32 + 1).unwrap_or(0);
+                        .or_else(|| {
+                            target_id
+                                .is_none()
+                                .then(|| {
+                                    season_list
+                                        .iter()
+                                        .position(|s| s.index_number.unwrap_or(0) > 0)
+                                        .unwrap_or(0)
+                                })
+                                .filter(|_| !season_list.is_empty())
+                        })
+                        .map(|idx| idx as u32 + 1)
+                        .unwrap_or(0);
                     let names = season_list
                         .iter()
                         .map(|season| season.name.as_str())
@@ -944,7 +1004,10 @@ impl ItemPage {
             imp.logo_bin.set_child(logo.as_ref());
             imp.logo_bin.set_visible(logo.is_some());
             imp.line1.set_visible(logo.is_none());
-            imp.logo_bin.get().upcast_ref::<gtk::Widget>().update_property(&[gtk::accessible::Property::Label(&imp.line1.text())]);
+            imp.logo_bin
+                .get()
+                .upcast_ref::<gtk::Widget>()
+                .update_property(&[gtk::accessible::Property::Label(&imp.line1.text())]);
         }
     }
 
@@ -965,7 +1028,10 @@ impl ItemPage {
                     self,
                     async move {
                         if needs_detail_backdrop
-                            && let Some(tag) = item.backdrop_image_tags.as_ref().and_then(|tags| tags.first())
+                            && let Some(tag) = item
+                                .backdrop_image_tags
+                                .as_ref()
+                                .and_then(|tags| tags.first())
                         {
                             let source = PictureSource::Item {
                                 id: item.id.clone(),
@@ -973,9 +1039,13 @@ impl ItemPage {
                                 image_type: BACKDROP,
                                 image_index: Some(0),
                             };
-                            spawn(glib::clone!(#[weak] obj, async move {
-                                obj.setup_background(source).await;
-                            }));
+                            spawn(glib::clone!(
+                                #[weak]
+                                obj,
+                                async move {
+                                    obj.setup_background(source).await;
+                                }
+                            ));
                         }
                         obj.set_logo(&item).await;
                         {
@@ -999,13 +1069,20 @@ impl ItemPage {
                                 metadata.push(run_time_ticks_to_label(runtime));
                             }
                             let label = &obj.imp().line2;
-                            let genres: Vec<_> = item.genres.iter().flatten()
-                                .map(|genre| genre.name.trim()).filter(|name| !name.is_empty()).collect();
+                            let genres: Vec<_> = item
+                                .genres
+                                .iter()
+                                .flatten()
+                                .map(|genre| genre.name.trim())
+                                .filter(|name| !name.is_empty())
+                                .collect();
                             if !genres.is_empty() {
                                 metadata.push(genres[..genres.len().min(3)].join(" / "));
                             }
                             label.set_label(&metadata.join("  ·  "));
-                            label.set_tooltip_text((genres.len() > 3).then(|| genres.join(" / ")).as_deref());
+                            label.set_tooltip_text(
+                                (genres.len() > 3).then(|| genres.join(" / ")).as_deref(),
+                            );
 
                             if let Some(taglines) = item.taglines
                                 && let Some(tagline) = taglines.first()
@@ -1476,15 +1553,21 @@ mod episode_group_tests {
 
     #[test]
     fn sorting_preserves_group_membership() {
-        let mut season: Vec<_> = (1..=123).map(|n| SimpleListItem {
-            index_number: Some(n),
-            premiere_date: DateTime::from_timestamp(n as i64, 0),
-            ..Default::default()
-        }).collect();
+        let mut season: Vec<_> = (1..=123)
+            .map(|n| SimpleListItem {
+                index_number: Some(n),
+                premiere_date: DateTime::from_timestamp(n as i64, 0),
+                ..Default::default()
+            })
+            .collect();
         season[51].premiere_date = DateTime::from_timestamp(500, 0);
         season[52].premiere_date = None;
-        let numbers = |start, newest| episodes_in_group(&season, start, newest)
-            .into_iter().map(|e| e.index_number.unwrap()).collect::<Vec<_>>();
+        let numbers = |start, newest| {
+            episodes_in_group(&season, start, newest)
+                .into_iter()
+                .map(|e| e.index_number.unwrap())
+                .collect::<Vec<_>>()
+        };
         let chronological = numbers(50, true);
         assert_eq!(chronological[0], 52);
         assert_eq!(chronological.last(), Some(&53));

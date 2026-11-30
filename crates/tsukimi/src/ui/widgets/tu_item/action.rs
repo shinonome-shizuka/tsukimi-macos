@@ -98,7 +98,9 @@ where
 
         match result.await {
             Ok(_) => {
-                if favourite_changed && let Some(window) = window { window.refresh_visible_favourites(); }
+                if favourite_changed && let Some(window) = window {
+                    window.refresh_visible_favourites();
+                }
                 self.toast(gettext("Success"));
             }
             Err(e) => {

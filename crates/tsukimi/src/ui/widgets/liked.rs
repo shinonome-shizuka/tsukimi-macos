@@ -124,9 +124,12 @@ impl LikedPage {
     fn sections(&self) -> [(&'static str, super::hortu_scrolled::HortuScrolled); 7] {
         let imp = self.imp();
         [
-            ("Movie", imp.moviehortu.get()), ("Series", imp.serieshortu.get()),
-            ("Episode", imp.episodehortu.get()), ("People", imp.peoplehortu.get()),
-            ("MusicAlbum", imp.albumhortu.get()), ("BoxSet", imp.boxsethortu.get()),
+            ("Movie", imp.moviehortu.get()),
+            ("Series", imp.serieshortu.get()),
+            ("Episode", imp.episodehortu.get()),
+            ("People", imp.peoplehortu.get()),
+            ("MusicAlbum", imp.albumhortu.get()),
+            ("BoxSet", imp.boxsethortu.get()),
             ("TvChannel", imp.tvhortu.get()),
         ]
     }
@@ -134,11 +137,18 @@ impl LikedPage {
     async fn set_lists(&self, generation: u64) {
         fraction_reset!(self);
         for (kind, section) in self.sections() {
-            if self.imp().generation.get() != generation { return; }
+            if self.imp().generation.get() != generation {
+                return;
+            }
             let result = spawn_tokio(async move {
-                JELLYFIN_CLIENT.get_favourite(kind, 0, 12, "SortName", "Ascending", &Default::default()).await
-            }).await;
-            if self.imp().generation.get() != generation { return; }
+                JELLYFIN_CLIENT
+                    .get_favourite(kind, 0, 12, "SortName", "Ascending", &Default::default())
+                    .await
+            })
+            .await;
+            if self.imp().generation.get() != generation {
+                return;
+            }
             match result {
                 Ok(list) => self.apply_section(&section, list.items),
                 Err(error) => self.toast(error.to_user_facing()),
@@ -148,7 +158,9 @@ impl LikedPage {
         fraction!(self);
     }
 
-    fn apply_section(&self, section: &super::hortu_scrolled::HortuScrolled, items: Vec<SimpleListItem>) {
+    fn apply_section(
+        &self, section: &super::hortu_scrolled::HortuScrolled, items: Vec<SimpleListItem>,
+    ) {
         let populated = !items.is_empty();
         section.set_items(items);
         section.set_visible(populated);

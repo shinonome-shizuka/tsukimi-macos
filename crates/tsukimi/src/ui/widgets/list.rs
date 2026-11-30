@@ -11,9 +11,7 @@ use super::{
         SingleGrid,
         imp::ListType,
     },
-    tu_item::{
-        CardOptions,
-    },
+    tu_item::CardOptions,
 };
 use crate::{
     client::jellyfin_client::JELLYFIN_CLIENT,

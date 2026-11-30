@@ -20,8 +20,11 @@ use crate::{
                 THUMB,
             },
             item_type::{
-                BOX_SET, EPISODE, MOVIE, SERIES,
+                BOX_SET,
+                EPISODE,
+                MOVIE,
                 SEASON,
+                SERIES,
             },
         },
         widgets::{
@@ -76,7 +79,12 @@ impl CardShape {
         if self != Self::Auto {
             return self;
         }
-        if items.iter().any(|item| matches!(item.item_type.as_str(), MOVIE | SERIES | EPISODE | SEASON | BOX_SET)) {
+        if items.iter().any(|item| {
+            matches!(
+                item.item_type.as_str(),
+                MOVIE | SERIES | EPISODE | SEASON | BOX_SET
+            )
+        }) {
             return Self::Portrait;
         }
         let mut ratios = items

@@ -36,9 +36,7 @@ pub mod imp {
     #[cfg(target_os = "linux")]
     use mpris_server::LocalServer;
     use once_cell::sync::*;
-    use tracing::{
-        debug,
-    };
+    use tracing::debug;
 
     use super::*;
     use crate::ui::widgets::song_widget::State;
@@ -461,7 +459,8 @@ pub mod imp {
 
         pub fn notify_song_changed(&self) {
             #[cfg(target_os = "linux")]
-            self.obj().notify_mpris_song_changed(self.prev_song().is_some(), self.next_song().is_some());
+            self.obj()
+                .notify_mpris_song_changed(self.prev_song().is_some(), self.next_song().is_some());
         }
 
         pub fn notify_playing(&self) {

@@ -79,7 +79,8 @@ mod imp {
             if self.obj().episode_controls() {
                 self.obj().set_spacing(8);
                 self.favourite_button.use_heart_icon();
-                self.menu_button.set_icon_name("view-more-horizontal-symbolic");
+                self.menu_button
+                    .set_icon_name("view-more-horizontal-symbolic");
             }
             self.obj().bind_edit();
         }
@@ -128,7 +129,9 @@ impl ItemActionsBox {
 
             match result {
                 Ok(_) => {
-                    if let Some(window) = window { window.refresh_visible_favourites(); }
+                    if let Some(window) = window {
+                        window.refresh_visible_favourites();
+                    }
                     self.toast(gettext("Success"));
                 }
                 Err(e) => {

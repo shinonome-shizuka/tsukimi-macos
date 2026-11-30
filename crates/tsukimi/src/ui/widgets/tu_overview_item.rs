@@ -126,13 +126,14 @@ pub mod imp {
             self.parent_constructed();
             let obj = self.obj();
             obj.add_controller(obj.gesture_click());
-            self.listlabel.connect_query_tooltip(|label, _, _, _, tooltip| {
-                if !label.layout().is_ellipsized() {
-                    return false;
-                }
-                tooltip.set_text(Some(&label.text()));
-                true
-            });
+            self.listlabel
+                .connect_query_tooltip(|label, _, _, _, tooltip| {
+                    if !label.layout().is_ellipsized() {
+                        return false;
+                    }
+                    tooltip.set_text(Some(&label.text()));
+                    true
+                });
         }
 
         fn dispose(&self) {
@@ -238,7 +239,11 @@ impl TuOverviewItem {
 
                 let mut details = Vec::new();
                 if item.item_type() == EPISODE && item.index_number() > 0 {
-                    details.push(format!("S{} E{}", item.parent_index_number(), item.index_number()));
+                    details.push(format!(
+                        "S{} E{}",
+                        item.parent_index_number(),
+                        item.index_number()
+                    ));
                 }
                 if item.run_time_ticks() > 0 {
                     details.push(run_time_ticks_to_label(item.run_time_ticks()));
@@ -271,7 +276,8 @@ impl TuOverviewItem {
                 let overview = item.overview().unwrap_or_default();
                 imp.overview.set_visible(!overview.trim().is_empty());
                 imp.overview.set_min_lines(1);
-                imp.overview.set_text(Some(&overview.replace(['\n', '\r'], " ")));
+                imp.overview
+                    .set_text(Some(&overview.replace(['\n', '\r'], " ")));
                 self.set_progress(self.item().played_percentage());
             }
             ViewGroup::ListView => {

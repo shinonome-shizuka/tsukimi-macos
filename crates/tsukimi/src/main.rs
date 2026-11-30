@@ -1,9 +1,12 @@
 #[cfg(target_os = "macos")]
 fn configure_bundle() {
-    let Some(resources) = std::env::current_exe().ok()
+    let Some(resources) = std::env::current_exe()
+        .ok()
         .and_then(|exe| Some(exe.parent()?.parent()?.join("Resources")))
         .filter(|dir| dir.join("gschemas.compiled").is_file())
-    else { return };
+    else {
+        return;
+    };
 
     // Before GTK or the Tokio runtime starts any threads.
     unsafe {
