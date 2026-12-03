@@ -197,7 +197,7 @@
                                 <property name="child">
                                   <object class="AdwToolbarView">
                                     <child type="top">
-                                      <object class="AdwHeaderBar">
+                                      <object class="AdwHeaderBar" id="sidebar_header">
                                         <property name="show-start-title-buttons">false</property>
                                         <child type="start">
                                           <object class="GtkToggleButton" id="backbutton">

@@ -14,7 +14,9 @@
    brew install mpv gstreamer gtk4 libadwaita adwaita-icon-theme
    ```
 
-2. 从 [macOS Release](https://github.com/shinonome-shizuka/tsukimi-macos/releases/latest) 下载 `Tsukimi-26.11.1-macos.2-arm64.zip`，解压后将 `Tsukimi.app` 拖入「应用程序」。
+2. 从 [macOS Release](https://github.com/shinonome-shizuka/tsukimi-macos/releases/latest) 下载 `Tsukimi-26.11.1-macos.3-arm64.zip`，解压后将 `Tsukimi.app` 拖入「应用程序」。
+
+从源码打包时需要 Meson、Ninja 和 sassc。运行 `scripts/build-macos-local.sh` 会获取与 Homebrew 版本匹配的 GTK 源码，编译带全屏合成修复的应用内动态库。
 
 ## 本分支的改动
 

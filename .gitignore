@@ -3,5 +3,8 @@
 /.idea
 /backup
 /secret/key
-/scripts
+/scripts/*
+!/scripts/build-macos-local.sh
+!/scripts/build-macos-gtk.sh
+!/scripts/gtk4-macos-*.patch
 /crates/lycoric

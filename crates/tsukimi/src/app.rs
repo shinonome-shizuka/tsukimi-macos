@@ -96,6 +96,10 @@ mod imp {
 
         fn startup(&self) {
             self.parent_startup();
+            #[cfg(target_os = "macos")]
+            if let Some(settings) = gtk::Settings::default() {
+                settings.set_gtk_decoration_layout(Some("close,minimize,maximize:"));
+            }
 
             // Eagerly initialize `DEVICE_ID` and `JELLYFIN_CLIENT` because they depend on `SETTINGS`, which can only be accessed from the main thread.
             // If either is first accessed inside `spawn_tokio`, the application will panic.

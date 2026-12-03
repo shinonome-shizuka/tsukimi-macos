@@ -45,6 +45,8 @@ mod imp {
     #[template(resource = "/moe/tsuna/tsukimi/ui/window.ui")]
     pub struct Window {
         #[template_child]
+        pub sidebar_header: TemplateChild<adw::HeaderBar>,
+        #[template_child]
         pub stack: TemplateChild<gtk::Stack>,
         #[template_child]
         pub selectlist: TemplateChild<adw::Sidebar>,
@@ -177,6 +179,9 @@ mod imp {
                 .set_player(Some(&self.mpvnav.imp().video.get()));
 
             let obj = self.obj();
+
+            #[cfg(target_os = "macos")]
+            self.sidebar_header.set_show_start_title_buttons(true);
 
             let player_content_inset_provider = gtk::CssProvider::new();
             gtk::style_context_add_provider_for_display(

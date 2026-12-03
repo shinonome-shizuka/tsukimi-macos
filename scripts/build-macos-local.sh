@@ -15,6 +15,7 @@ for po in crates/tsukimi/po/*.po; do
     msgfmt "$po" -o "$resources/locale/$language/LC_MESSAGES/tsukimi.mo"
 done
 cp target/debug/tsukimi "$bundle/MacOS/tsukimi"
+sh scripts/build-macos-gtk.sh "$bundle"
 rm -f "$bundle/MacOS/launch"
 temp_dir=$(mktemp -d)
 trap 'rm -rf "$temp_dir"' EXIT
@@ -37,9 +38,10 @@ cat > "$bundle/Info.plist" <<'PLIST'
 <key>CFBundleIconFile</key><string>Tsukimi.icns</string>
 <key>CFBundleIdentifier</key><string>moe.tsuna.tsukimi</string>
 <key>CFBundleShortVersionString</key><string>26.11.1</string>
-<key>CFBundleVersion</key><string>26.11.102</string>
+<key>CFBundleVersion</key><string>26.11.103</string>
 <key>CFBundleName</key><string>Tsukimi</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
+codesign --force --sign - target/Tsukimi.app

@@ -1,0 +1,44 @@
+diff --git a/gtk/gtkheaderbar.c b/gtk/gtkheaderbar.c
+index e2586c8..515dc47 100644
+--- a/gtk/gtkheaderbar.c
++++ b/gtk/gtkheaderbar.c
+@@ -636,7 +636,7 @@ gtk_header_bar_class_init (GtkHeaderBarClass *class)
+    */
+   header_bar_props[PROP_USE_NATIVE_CONTROLS] =
+       g_param_spec_boolean ("use-native-controls", NULL, NULL,
+-                            FALSE,
++                            TRUE,
+                             G_PARAM_READWRITE | G_PARAM_STATIC_NAME | G_PARAM_EXPLICIT_NOTIFY);
+ 
+   g_object_class_install_properties (object_class, LAST_PROP, header_bar_props);
+@@ -652,7 +652,7 @@ gtk_header_bar_init (GtkHeaderBar *bar)
+   bar->title_widget = NULL;
+   bar->decoration_layout = NULL;
+   bar->show_title_buttons = TRUE;
+-  bar->use_native_controls = FALSE;
++  bar->use_native_controls = TRUE;
+ 
+   bar->handle = gtk_window_handle_new ();
+   gtk_widget_set_parent (bar->handle, GTK_WIDGET (bar));
+diff --git a/gtk/gtkwindowcontrols.c b/gtk/gtkwindowcontrols.c
+index 64ab37b..cb43384 100644
+--- a/gtk/gtkwindowcontrols.c
++++ b/gtk/gtkwindowcontrols.c
+@@ -611,7 +611,7 @@ gtk_window_controls_class_init (GtkWindowControlsClass *klass)
+    */
+   props[PROP_USE_NATIVE_CONTROLS] =
+       g_param_spec_boolean ("use-native-controls", NULL, NULL,
+-                            FALSE,
++                            TRUE,
+                             G_PARAM_READWRITE | G_PARAM_STATIC_NAME | G_PARAM_EXPLICIT_NOTIFY);
+ 
+   /**
+@@ -636,7 +636,7 @@ gtk_window_controls_init (GtkWindowControls *self)
+ {
+   self->decoration_layout = NULL;
+   self->side = GTK_PACK_START;
+-  self->use_native_controls = FALSE;
++  self->use_native_controls = TRUE;
+   self->empty = TRUE;
+ 
+   gtk_widget_add_css_class (GTK_WIDGET (self), "empty");

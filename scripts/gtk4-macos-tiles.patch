@@ -1,0 +1,36 @@
+diff --git a/gdk/macos/GdkMacosLayer.c b/gdk/macos/GdkMacosLayer.c
+index 9de0bb3..3786526 100644
+--- a/gdk/macos/GdkMacosLayer.c
++++ b/gdk/macos/GdkMacosLayer.c
+@@ -253,6 +253,10 @@ fromCGRect (const CGRect rect)
+   rect = fromCGRect ([self bounds]);
+   rect.x = rect.y = 0;
+ 
++  /* Each tile is a CALayer. Bound the number along each axis so large
++   * windows do not exhaust the compositor's Metal viewport/scissor budget. */
++  int tile_size = MAX (TILE_MAX_SIZE, (MAX (rect.width, rect.height) + 11) / 12);
++
+   /* Calculate the transparent region (edges usually) */
+   transparent = cairo_region_create_rectangle (&rect);
+   if (self->_opaqueRegion)
+@@ -267,9 +271,9 @@ fromCGRect (const CGRect rect)
+   if (!self->_opaque &&
+       self->_opaqueRegion &&
+       !cairo_region_is_empty (self->_opaqueRegion))
+-    max_size = TILE_EDGE_MAX_SIZE;
++    max_size = MAX (TILE_EDGE_MAX_SIZE, tile_size);
+   else
+-    max_size = TILE_MAX_SIZE;
++    max_size = tile_size;
+ 
+   /* Track transparent children */
+   tiler_init (&tiler, transparent);
+@@ -288,7 +292,7 @@ fromCGRect (const CGRect rect)
+ 
+   /* Track opaque children */
+   tiler_init (&tiler, self->_opaqueRegion);
+-  while (tiler_next (&tiler, &rect, TILE_MAX_SIZE))
++  while (tiler_next (&tiler, &rect, tile_size))
+     {
+       TileInfo *info;
+ 

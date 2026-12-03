@@ -159,6 +159,8 @@ mod imp {
         #[property(get, set = Self::set_paused)]
         pub paused: Cell<bool>,
         #[template_child]
+        pub player_header: TemplateChild<adw::HeaderBar>,
+        #[template_child]
         pub video: TemplateChild<MPVPlaySink>,
         #[template_child]
         pub danmakw: TemplateChild<mutsumi::Danmakw>,
@@ -340,6 +342,9 @@ mod imp {
             let obj = self.obj();
 
             self.danmaku_popover_content.set_page(&obj);
+            #[cfg(target_os = "macos")]
+            self.player_header.set_show_start_title_buttons(true);
+
             obj.set_popover();
 
             obj.connect_root_notify(|obj| {
@@ -1814,7 +1819,20 @@ impl MPVPage {
     }
 
     pub fn key_pressed_cb(&self, key: gtk::gdk::Key, state: gtk::gdk::ModifierType) -> bool {
-        if key.to_lower() == gtk::gdk::Key::f || key == gtk::gdk::Key::Escape {
+        if key == gtk::gdk::Key::Escape {
+            if let Some(window) = self.window()
+                && window.is_fullscreen()
+            {
+                window.unfullscreen();
+            } else if let Some(view) = self.view()
+                && view.shows_sidebar()
+            {
+                view.set_show_sidebar(false);
+            }
+            return true;
+        }
+
+        if key.to_lower() == gtk::gdk::Key::f {
             return true;
         }
 
@@ -1836,13 +1854,6 @@ impl MPVPage {
         };
 
         if key == gtk::gdk::Key::Escape {
-            if view.shows_sidebar() {
-                view.set_show_sidebar(false);
-            } else if let Some(window) = self.window()
-                && window.is_fullscreen()
-            {
-                window.toggle_fullscreen();
-            }
             return;
         }
 

@@ -94,7 +94,7 @@
                 <property name="valign">start</property>
                 <property name="focusable">False</property>
                 <child>
-                  <object class="AdwHeaderBar">
+                  <object class="AdwHeaderBar" id="player_header">
                     <property name="show-start-title-buttons">false</property>
                     <property name="show-end-title-buttons">false</property>
                     <property name="title-widget">
